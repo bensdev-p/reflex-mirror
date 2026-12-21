@@ -21,7 +21,10 @@ interface Decks {
 }
 
 const problems: Record<string, { title: string; detail: string }> = {
-  offline: { title: "Anki isn't open", detail: 'Open Anki on this computer and it will appear here.' },
+  offline: {
+    title: "Can't reach Anki",
+    detail: 'Open Anki on this computer. If it is open, check that the AnkiConnect add-on is installed, then restart Anki.',
+  },
   noProfile: { title: 'Choose a profile in Anki', detail: 'Anki is open and waiting for you to pick one.' },
   outdated: { title: 'AnkiConnect needs an update', detail: 'In Anki, choose Tools, Add-ons, Check for Updates.' },
   refused: { title: "Anki didn't let Reflex in", detail: 'AnkiConnect has an API key set. The setup guide explains where it goes.' },

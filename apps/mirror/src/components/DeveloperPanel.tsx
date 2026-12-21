@@ -24,9 +24,9 @@ const keys = [
 ]
 
 const faultLabels: Record<Fault, string> = {
-  weather: 'Weather is down',
-  anki: 'Anki is not connected',
-  patient: 'Patient view crashes',
+  weather: 'Turn off the weather',
+  anki: 'Turn off Anki',
+  patient: 'Crash the patient view',
 }
 
 /** Laptop-only tools. The mirror itself never shows this. */
@@ -79,7 +79,7 @@ export function DeveloperPanel({ actualSize, onToggleSize }: { actualSize: boole
         <Check label="Actual size, 1080 x 1920" checked={actualSize} onChange={onToggleSize} />
       </section>
       <section className="flex flex-col gap-2">
-        <h2>Pretend something broke</h2>
+        <h2>Test a failure</h2>
         {(Object.keys(faultLabels) as Fault[]).map((fault) => (
           <Check
             key={fault}

@@ -54,7 +54,7 @@ Keep Anki running while you review. It can stay behind other windows.
 
 | What the mirror says | What to do |
 |---|---|
-| Anki isn't open | Start Anki. The mirror notices within a few seconds. |
+| Can't reach Anki | Start Anki. The mirror notices within a few seconds. If Anki is already open, visit `http://127.0.0.1:8765` in your browser. If that page doesn't load, AnkiConnect isn't running: install it (step 2) and restart Anki. |
 | Anki has another profile open | Choose File, Switch Profile and open `Reflex Test`. |
 | AnkiConnect needs an update | Choose Tools, Add-ons, Check for Updates, then restart Anki. |
 | Anki didn't let Reflex in | AnkiConnect has an API key. Run `set REFLEX_ANKI_KEY=your-key` before `npm run dev`. |
