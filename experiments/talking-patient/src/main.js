@@ -5,6 +5,9 @@ import './style.css';
 import * as THREE from 'three';
 import { buildRoom } from './room.js';
 import { Patient, EXPRESSIONS } from './patient.js';
+import { MOVEMENTS } from './shoulder.js';
+import { understand } from './understand.js';
+import caseFile from '../cases/painful-arc.json';
 
 const $ = (id) => document.getElementById(id);
 // ?kiosk hides the test panel, #low (or ?quality=low) uses the Raspberry Pi settings
@@ -46,6 +49,7 @@ scene.add(room.group);
 const SHOTS = {
   sit: { pos: new THREE.Vector3(0, 1.22, 1.95), look: new THREE.Vector3(0, 0.98, -0.3) },
   wide: { pos: new THREE.Vector3(0, 1.45, 4.7), look: new THREE.Vector3(0, 1.34, 0) }, // arms out to the side
+  side: { pos: new THREE.Vector3(-1.95, 1.5, 3.3), look: new THREE.Vector3(0, 1.3, 0) }, // backward movement cannot be seen from the front
   stand: { pos: new THREE.Vector3(0, 1.45, 3.95), look: new THREE.Vector3(0, 1.32, 0) },
 };
 const cam = { pos: SHOTS.sit.pos.clone(), look: SHOTS.sit.look.clone() };
@@ -74,8 +78,8 @@ const hips = new THREE.Vector3();
 function step(dt) {
   patient.tick(dt);
   const k = 1 - Math.exp(-dt / 420);
-  const wide = patient.exam?.busy && patient.exam.movement === 'abduction';
-  const shot = !standing ? SHOTS.sit : wide ? SHOTS.wide : SHOTS.stand;
+  const action = patient.exam?.busy ? patient.exam.action : null;
+  const shot = !standing ? SHOTS.sit : action === 'shoulder_abduction' ? SHOTS.wide : action === 'shoulder_extension' ? SHOTS.side : SHOTS.stand;
   cam.pos.lerp(shot.pos, k);
   cam.look.lerp(shot.look, k);
   camera.position.copy(cam.pos);
@@ -112,7 +116,7 @@ function readouts() {
     const a = patient.exam.arms[side];
     const on = a.weight > 0.98;
     $(`${p}Goal`).textContent = on ? `${a.angle.toFixed(0)}°` : 'idle';
-    $(`${p}Real`).textContent = `${patient.exam.measure(side).toFixed(0)}°`;
+    $(`${p}Real`).textContent = on ? `${patient.exam.measure(side).toFixed(0)}°` : '–';
   }
   if (!bench) $('stats').textContent = `${perf.fps.toFixed(0)} fps, ${perf.ms.toFixed(1)} ms of script per frame\n${renderer.info.render.triangles.toLocaleString()} triangles, ${renderer.info.render.calls} draw calls\n${canvas.width} × ${canvas.height} pixels${bench0 ? `\n\n${bench0}` : ''}`;
 }
@@ -122,7 +126,8 @@ async function runBenchmark(ms = 10000) {
   bench = { dt: [], cpu: [] };
   $('stats').textContent = 'Measuring…';
   standUp();
-  patient.exam.command({ side: 'both' });
+  quiet = true;
+  patient.exam.command({ side: 'bilateral' });
   patient.say('onset');
   await wait(ms);
   const sort = (a) => a.slice(1).sort((x, y) => x - y);
@@ -136,6 +141,7 @@ async function runBenchmark(ms = 10000) {
     gpu: ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : 'unknown',
   };
   bench = null;
+  quiet = false;
   bench0 = `Benchmark (${quality}): ${result.fps} fps\nSlowest 5% of frames: ${result.frameP95} ms\nScript: ${result.scriptMedian} ms typical, ${result.scriptP95} ms slow\n${result.gpu}`;
   readouts();
   return result;
@@ -145,23 +151,38 @@ async function runBenchmark(ms = 10000) {
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 function standUp() { standing = true; patient.setPose('patient-stand'); }
-function sitDown() { standing = false; patient.exam.lower(); patient.setPose('patient-sit'); }
+function sitDown() { standing = false; raiseRun++; patient.exam.stop(); patient.setPose('patient-sit'); }
 
 async function say(id) {
   $('caption').textContent = patient.lines[id].text;
   if (await patient.say(id)) $('caption').textContent = '';
 }
-async function raise(opts = {}) {
+async function raise(request) {
+  const run = ++raiseRun;
   if (!standing) { standUp(); await wait(1500); }
-  patient.exam.command({ movement: $('movement').value, side: $('side').value, ...opts });
+  if (run === raiseRun) patient.exam.command(request);
 }
+let raiseRun = 0;
+
+/** What he says during a movement. It follows what the arm actually did, so it always matches the case. */
+let quiet = false;
+let hurt = false;
+let untilPain = false;
+function bindReactions() {
+  const on = (name, fn) => patient.exam.addEventListener(name, (e) => { if (!quiet) fn(e); });
+  on('started', () => { hurt = false; });
+  on('hurts', () => { hurt = true; if (!untilPain) say('arc'); });
+  on('eased', () => say('eases'));
+  on('reached', () => { if (untilPain && hurt) say('stopped'); else if (!hurt) say('painless'); });
+}
+
 const once = (name) => new Promise((r) => patient.exam.addEventListener(name, r, { once: true }));
 
 let demoRun = 0;
 async function demo() {
   const run = ++demoRun;
   const go = () => run === demoRun;
-  $('movement').value = 'flexion'; $('side').value = 'both';
+  untilPain = false; last = null;
   sitDown(); setExpression('worried');
   await wait(900); if (!go()) return;
   await say('overhead'); await wait(400); if (!go()) return;
@@ -169,11 +190,9 @@ async function demo() {
   standUp(); setExpression('neutral');
   await wait(1300); if (!go()) return;
   say('try'); // he talks while the arms start moving
-  await wait(900); if (!go()) return;
-  const reached = once('reached');
-  await raise(); await reached; if (!go()) return;
-  const done = once('done');
-  await Promise.all([say('limit'), done]); if (!go()) return;
+  await wait(1500); if (!go()) return;
+  const done = once('done'); // his own reactions play on the way
+  await raise({ action: 'shoulder_abduction', side: 'bilateral' }); await done; if (!go()) return;
   setExpression('relieved');
   await say('relief'); await wait(900); if (!go()) return;
   setExpression('neutral'); sitDown();
@@ -189,16 +208,51 @@ const button = (parent, label, fn, name) => {
   b.type = 'button'; b.textContent = label; b.onclick = fn; if (name) b.dataset.name = name;
   $(parent).append(b);
 };
-const QUESTIONS = [
-  ['What brings you in today?', 'hello', 'worried'], ['When does it hurt?', 'overhead', 'worried'], ['How did it start?', 'onset', 'neutral'],
-  ['Does it wake you at night?', 'night', 'worried'], ['Is anything worrying you?', 'worried', 'sad'],
-];
-for (const [q, id, mood] of QUESTIONS) button('questions', q, () => { demoRun++; setExpression(mood); say(id); });
+const SIDES = { bilateral: 'both arms', right: 'right arm', left: 'left arm' };
+let last = null;
+function doExam(request) {
+  demoRun++;
+  last = request;
+  untilPain = request.requestedRange === 'until_pain';
+  setExpression('neutral');
+  if (!patient.exam.busy) say('okay');
+  raise(request);
+  const range = untilPain ? ', until it hurts' : request.requestedRange === 'maximum' ? '' : `, to ${request.requestedRange}°`;
+  return `${MOVEMENTS[request.action].label}, ${SIDES[request.side]}${range}`;
+}
+function answer(topic) {
+  const { line, mood } = caseFile.history[topic];
+  setExpression(mood);
+  say(line);
+}
+
+/** Everything the student says goes through here: understand it, then let the case decide what happens. */
+function hear(text) {
+  const r = understand(text, { last, sore: 'right' });
+  demoRun++;
+  $('status').textContent = `“${text}”`;
+  let note;
+  if (r.kind === 'exam') note = `Movement: ${doExam(r)}`;
+  else if (r.kind === 'history') { answer(r.topic); note = `Question: ${r.topic}`; }
+  else if (r.kind === 'position') { r.to === 'stand' ? standUp() : sitDown(); say('okay'); note = r.to === 'stand' ? 'Stand up' : 'Sit down'; }
+  else if (r.kind === 'lower') { raiseRun++; patient.exam.stop(); note = 'Lower the arms'; }
+  else if (r.kind === 'unsupported') note = `${r.what}: understood, but he cannot do this yet.`;
+  else { say('unsure'); note = 'Not understood, or this patient has no answer for it.'; }
+  $('understood').textContent = note;
+  return r;
+}
+const QUESTIONS = ['What brings you in today?', 'When does it hurt?', 'How did it start?', 'Does it wake you at night?', 'Raise both arms out to your sides.', 'Raise your right arm, and stop when it hurts.', 'Now the left.'];
+for (const q of QUESTIONS) button('questions', q, () => hear(q));
 for (const name of Object.keys(EXPRESSIONS)) button('expressions', name[0].toUpperCase() + name.slice(1), () => setExpression(name), name);
 
 $('demo').onclick = demo;
-$('raise').onclick = () => { demoRun++; raise(); };
-$('lower').onclick = () => { demoRun++; patient.exam.lower(); };
+$('raise').onclick = () => doExam({ action: $('movement').value, side: $('side').value, requestedRange: $('until').value });
+$('ask').onsubmit = (e) => {
+  e.preventDefault();
+  const text = $('request').value.trim();
+  if (text) { hear(text); $('request').value = ''; }
+};
+$('lower').onclick = () => { demoRun++; raiseRun++; patient.exam.stop(); };
 $('sit').onclick = () => { demoRun++; sitDown(); };
 $('stand').onclick = () => { demoRun++; standUp(); };
 $('bench').onclick = () => { demoRun++; if (!bench) runBenchmark(); };
@@ -215,17 +269,45 @@ $('typed').onsubmit = async (e) => {
   if ($('caption').textContent === text) $('caption').textContent = '';
 };
 
+/** Try other findings on the right arm without editing the case. */
 function bindSliders() {
-  const ex = patient.exam, right = ex.findings.Right;
+  const ex = patient.exam;
+  const f = () => ex.findings.Right[$('movement').value];
   const sync = () => {
-    $('limit').value = right.max; $('onset').value = right.onset; $('speed').value = ex.speed;
-    $('limitOut').textContent = `${right.max}°`; $('onsetOut').textContent = `${right.onset}°`; $('speedOut').textContent = `${ex.speed}°/s`;
+    const { range, pain } = f();
+    $('limit').value = range; $('limitOut').textContent = `${range}°`;
+    $('from').disabled = $('to').disabled = !pain;
+    $('from').value = pain?.from ?? 0; $('fromOut').textContent = pain ? `${pain.from}°` : 'painless';
+    $('to').value = pain?.to ?? 0; $('toOut').textContent = pain ? `${pain.to}°` : 'painless';
+    $('speed').value = ex.speed; $('speedOut').textContent = `${ex.speed}°/s`;
   };
-  $('limit').oninput = (e) => { right.max = +e.target.value; right.onset = Math.min(right.onset, right.max - 5); sync(); };
-  $('onset').oninput = (e) => { right.onset = Math.min(+e.target.value, right.max - 5); sync(); };
+  $('movement').onchange = sync;
+  $('limit').oninput = (e) => { f().range = +e.target.value; sync(); };
+  $('from').oninput = (e) => { const { pain } = f(); pain.from = Math.min(+e.target.value, pain.to - 10); sync(); };
+  $('to').oninput = (e) => { const { pain } = f(); pain.to = Math.max(+e.target.value, pain.from + 10); sync(); };
   $('speed').oninput = (e) => { ex.speed = +e.target.value; sync(); };
   $('grimace').oninput = (e) => { patient.manualGrimace = e.target.value / 100; $('grimaceOut').textContent = `${e.target.value}%`; };
   sync();
+}
+
+/** The answer key: what is in the case, and which published source each number came from. */
+function showCase() {
+  const add = (parent, tag, text) => { const el = document.createElement(tag); if (text) el.textContent = text; parent.append(el); return el; };
+  const box = $('caseNotes');
+  add(box, 'p', caseFile.diagnosis).className = 'strong';
+  add(box, 'p', caseFile.teaching);
+  add(box, 'p', caseFile.review).className = 'hint';
+  add(box, 'h4', 'Published sources');
+  const sources = add(box, 'ul');
+  for (const s of Object.values(caseFile.sources)) {
+    const li = add(sources, 'li');
+    const a = add(li, 'a', s.title);
+    a.href = s.url; a.target = '_blank'; a.rel = 'noreferrer';
+    add(li, 'span', ` (${s.publisher}). ${s.supports}`);
+  }
+  add(box, 'h4', 'Chosen for this patient, not sourced');
+  const choices = add(box, 'ul');
+  for (const c of caseFile.choices) add(choices, 'li', c);
 }
 
 // ---------------------------------------------------------------- start
@@ -238,7 +320,7 @@ function enter() {
   $('intro').classList.add('gone');
   $('timer').hidden = false;
   setInterval(() => {
-    const left = Math.max(0, 720 - Math.floor((Date.now() - started) / 1000));
+    const left = Math.max(0, caseFile.minutes * 60 - Math.floor((Date.now() - started) / 1000));
     $('clock').textContent = `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
   }, 500);
 }
@@ -251,8 +333,11 @@ document.addEventListener('keydown', (e) => {
 });
 
 try {
-  await patient.load(base);
+  await patient.load(base, caseFile);
+  for (const [id, { label }] of Object.entries(MOVEMENTS)) $('movement').add(new Option(label, id));
   bindSliders();
+  bindReactions();
+  showCase();
   setExpression('worried');
   $('enter').disabled = false;
   $('enter').textContent = 'Enter room';
@@ -263,4 +348,4 @@ try {
 }
 
 // For the automated checks in tools/check.mjs
-Object.assign(window, { reflex: { patient, renderer, scene, camera, step, say, raise, demo, runBenchmark, standUp, sitDown, enter, setExpression, cam, SHOTS, stop: () => renderer.setAnimationLoop(null) } });
+Object.assign(window, { reflex: { patient, renderer, scene, camera, step, say, raise, hear, demo, runBenchmark, standUp, sitDown, enter, setExpression, cam, SHOTS, stop: () => renderer.setAnimationLoop(null) } });

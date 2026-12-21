@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { aim } from './poses.js';
 
 const { degToRad: rad, radToDeg, clamp, smoothstep, damp } = THREE.MathUtils;
-const X = new THREE.Vector3(1, 0, 0), Z = new THREE.Vector3(0, 0, 1), DOWN = new THREE.Vector3(0, -1, 0);
+const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1), DOWN = new THREE.Vector3(0, -1, 0);
 /**
  * World rotation of a bone from the rotations above it. three's getWorldQuaternion() decomposes the
  * world matrix, and TalkingHead's breathing stretches the chest unevenly, which skews that by up to 2 degrees.
@@ -14,14 +14,32 @@ function spin(bone) {
 }
 const turn = (axis, d) => new THREE.Quaternion().setFromAxisAngle(axis, rad(d));
 
+/** Turning inward starts with the elbow slightly out and forward, or the forearm would pass through him. */
+const clearOfBelly = (s) => turn(Z, s * 12).multiply(turn(X, -14));
+
 /**
- * The physical findings for this case. The numbers are placeholders chosen to look right,
- * not clinically reviewed values.
+ * How each movement is shown. `upper` turns the upper arm away from hanging, `elbow` is the bend, and
+ * `palm` rolls the hand. `s` is +1 for the left arm and -1 for the right. Everything is in degrees.
  */
-export const FINDINGS = {
-  Left: { max: 170, onset: null },
-  Right: { max: 95, onset: 65 },
+export const MOVEMENTS = {
+  shoulder_flexion: { label: 'Forward and up', upper: (a) => turn(X, -a), palm: (a) => 35 * smoothstep(a, 20, 150), lifts: true },
+  shoulder_abduction: { label: 'Out to the side and up', upper: (a, s) => turn(Z, s * a), palm: (a) => 80 * smoothstep(a, 50, 130), lifts: true },
+  shoulder_extension: { label: 'Backward', upper: (a) => turn(X, a) },
+  // The arm has to come forward a little to clear the belly
+  shoulder_adduction: { label: 'Across the body', upper: (a, s) => turn(Z, -s * a).multiply(turn(X, -40 * smoothstep(a, 0, 18))) },
+  external_rotation: { label: 'Turn outward', upper: (a, s) => turn(Y, s * a), elbow: () => 90 },
+  internal_rotation: { label: 'Turn inward', upper: (a, s) => clearOfBelly(s).multiply(turn(Y, -s * a)), elbow: () => 90 },
+  elbow_flexion: { label: 'Bend the elbow', upper: () => turn(X, 0), elbow: (a) => a, palm: () => 75 },
+  elbow_extension: { label: 'Straighten the elbow', upper: () => turn(X, -40), elbow: (a) => 90 - a, palm: () => 75 },
 };
+
+/** Pain from 0 to 1 at an angle. It climbs from `from`, stays through the middle, and eases to `after` past `to`. */
+export function painAt(pain, angle) {
+  if (!pain) return 0;
+  const { from, to, after = 1 } = pain;
+  const third = (to - from) / 3;
+  return smoothstep(angle, from, from + third) * (1 - (1 - after) * smoothstep(angle, to - third / 2, to + third / 2));
+}
 
 /**
  * Drives the arms on top of TalkingHead.
@@ -31,37 +49,57 @@ export const FINDINGS = {
  * bones towards the exam position by `weight`, so nothing accumulates and nothing fights: at
  * weight 0 the library's own animation is untouched, at weight 1 the exam owns the arm.
  *
- * Angles are humerothoracic: 0 = arm at the side, 90 = horizontal, measured against the ribcage.
+ * Lift angles are humerothoracic: 0 = arm at the side, 90 = horizontal, measured against the ribcage.
+ * How far each movement goes and where it hurts comes from the case file, never from here.
  */
 export class ShoulderExam extends EventTarget {
-  constructor(armature, rest) {
+  constructor(armature, rest, caseFile) {
     super();
-    this.findings = structuredClone(FINDINGS);
+    this.findings = Object.fromEntries(['Left', 'Right'].map((side) => [side, Object.fromEntries(Object.entries(caseFile.movements).map(
+      ([name, m]) => [name, { range: m.range, pain: null, ...structuredClone(caseFile.findings[side.toLowerCase()]?.[name] ?? {}) }]))]));
     this.speed = 62; // degrees per second for a comfortable movement
     this.holdMs = 2600;
-    this.movement = 'flexion';
+    this.action = 'shoulder_flexion';
     this.phase = 'rest';
     this.pain = 0;
     this.clock = 0;
     this.bone = (n) => armature.getObjectByName(n);
     this.torso = { bone: this.bone('Spine2'), restInv: rest.Spine2.world.clone().invert() };
     this.arms = Object.fromEntries(['Left', 'Right'].map((side) => [side, {
-      side, sign: side === 'Left' ? 1 : -1, angle: 0, velocity: 0, goal: 0, weight: 0, active: false, pain: 0, measured: 0,
+      side, sign: side === 'Left' ? 1 : -1, angle: 0, velocity: 0, goal: 0, weight: 0, active: false, pain: 0,
       bones: ['Shoulder', 'Arm', 'ForeArm', 'Hand'].map((n) => this.bone(side + n)),
       hang: ['Arm', 'ForeArm', 'Hand'].map((n) => aim(rest, side + n, [0, -1, 0])),
     }]));
   }
 
-  /** The patient engine decides the range: a request for 180 degrees still stops at this patient's limit. */
-  command({ movement = 'flexion', side = 'both', requested = 180 } = {}) {
-    this.movement = movement;
-    this.phase = 'raise';
-    this.reached = false;
-    this.clock = 0;
-    for (const a of Object.values(this.arms)) {
-      a.active = side === 'both' || side === a.side.toLowerCase();
-      a.goal = a.active ? Math.min(requested, this.findings[a.side].max) : 0;
+  finding(side) { return this.findings[side][this.action]; }
+
+  /**
+   * Carry out a structured request (roadmap 8.4). The case decides the movement: asking for 180 degrees still
+   * stops at this patient's range. requestedRange is 'maximum', 'until_pain' or a number of degrees.
+   * Changing movement while an arm is up lowers it first. Returns false if the movement is not in the case.
+   */
+  command(request) {
+    const { action = 'shoulder_flexion', side = 'bilateral', requestedRange = 'maximum' } = request;
+    if (!MOVEMENTS[action] || !this.findings.Left[action]) return false;
+    if (this.phase !== 'rest' && action !== this.action) {
+      this.next = request;
+      this.lower();
+      return true;
     }
+    this.next = null;
+    this.action = action;
+    this.phase = 'raise';
+    this.clock = 0;
+    this.dispatchEvent(new CustomEvent('started'));
+    for (const a of Object.values(this.arms)) {
+      const { range, pain } = this.finding(a.side);
+      a.active = side === 'bilateral' || side === a.side.toLowerCase();
+      a.told = a.eased = false;
+      const asked = requestedRange === 'maximum' ? range : requestedRange === 'until_pain' ? (pain ? pain.from + 0.2 * (pain.to - pain.from) : range) : requestedRange;
+      a.goal = a.active ? clamp(asked, 0, range) : 0;
+    }
+    return true;
   }
 
   lower() {
@@ -70,6 +108,12 @@ export class ShoulderExam extends EventTarget {
     for (const a of Object.values(this.arms)) a.goal = 0;
   }
 
+  /** Stop where he is, and go back down from there. */
+  stop() { this.next = null; this.lower(); }
+
+  /** Rotation is done with the elbow held at 90 degrees. */
+  get elbowBent() { return !!MOVEMENTS[this.action].elbow; }
+  get lifting() { return !!MOVEMENTS[this.action].lifts; }
   get busy() { return this.phase !== 'rest'; }
 
   update(dtMs) {
@@ -79,19 +123,23 @@ export class ShoulderExam extends EventTarget {
     let pain = 0;
 
     for (const a of Object.values(this.arms)) {
-      const f = this.findings[a.side];
-      a.goal = Math.min(a.goal, f.max); // limits can be changed mid-movement
-      a.pain = f.onset === null ? 0 : smoothstep(a.angle, f.onset, Math.max(f.onset + 1, f.max));
+      const f = this.finding(a.side);
+      a.goal = Math.min(a.goal, f.range); // limits can be changed mid-movement
+      a.pain = painAt(f.pain, a.angle);
+      if (this.phase === 'raise' && a.active) {
+        if (!a.told && a.pain > 0.45) { a.told = true; this.dispatchEvent(new CustomEvent('hurts', { detail: { side: a.side } })); }
+        if (a.told && !a.eased && f.pain && a.angle > f.pain.to && a.pain < 0.3) { a.eased = true; this.dispatchEvent(new CustomEvent('eased', { detail: { side: a.side } })); }
+      }
 
       // Speed profile: ease in, ease out, and slow right down once it hurts
       const gap = a.goal - a.angle;
       const top = this.speed * (gap > 0 ? 1 - 0.72 * a.pain : 0.85);
       const want = clamp(gap * 3.2, -top, top);
       a.velocity = damp(a.velocity, want, 7, dt);
-      a.angle = clamp(a.angle + a.velocity * dt, 0, f.max);
+      a.angle = clamp(a.angle + a.velocity * dt, 0, f.range);
       if (a.active && Math.abs(gap) > 1.5) settled = false;
 
-      const engaged = a.active && this.phase !== 'rest' && !(this.phase === 'lower' && a.angle < 14);
+      const engaged = a.active && this.phase !== 'rest' && !(this.phase === 'lower' && a.angle < (this.elbowBent ? 4 : 14));
       a.weight = damp(a.weight, engaged ? 1 : 0, engaged ? 6 : 3.5, dt);
       if (engaged && a.weight > 0.995) a.weight = 1; // finish the blend, or a trace of the idle pose skews the angle
       if (a.weight < 0.002) { a.weight = 0; if (!engaged) { a.angle = 0; a.velocity = 0; } }
@@ -106,7 +154,8 @@ export class ShoulderExam extends EventTarget {
     } else if (this.phase === 'hold' && this.clock > this.holdMs) this.lower();
     else if (this.phase === 'lower' && Object.values(this.arms).every((a) => a.weight === 0)) {
       this.phase = 'rest';
-      this.dispatchEvent(new CustomEvent('done'));
+      if (this.next) this.command(this.next);
+      else this.dispatchEvent(new CustomEvent('done'));
     }
 
     if (Object.values(this.arms).some((a) => a.weight > 0)) this.#apply();
@@ -129,21 +178,22 @@ export class ShoulderExam extends EventTarget {
       const [clavicle, ...chain] = a.bones;
 
       // The shoulder blade shares the lift; on the sore side the shoulder also hikes up
-      const hike = Math.max(0, a.angle - 30) * 0.13 + 9 * a.pain;
+      const move = MOVEMENTS[this.action];
+      const hike = (move.lifts ? Math.max(0, a.angle - 30) * 0.13 : 0) + 9 * a.pain;
       const lifted = spin(clavicle).premultiply(turn(Z, a.sign * hike));
       clavicle.quaternion.slerp(spin(clavicle.parent).invert().multiply(lifted), a.weight);
 
       const torso = spin(this.torso.bone).multiply(this.torso.restInv);
       const shake = a.pain * 0.7 * Math.sin(t * 52) * Math.sin(t * 7);
       const shown = Math.max(0, a.angle + shake - 0.7 * a.pain); // the tremor never passes the limit
-      const lift = this.movement === 'abduction' ? turn(Z, a.sign * shown) : turn(X, -shown);
-      const base = torso.multiply(lift);
+      const base = torso.multiply(move.upper(shown, a.sign));
 
-      // Slight elbow bend, more when guarding. Palms turn forwards as the arm comes up.
-      const roll = this.movement === 'abduction' ? 80 * smoothstep(a.angle, 50, 130) : 35 * smoothstep(a.angle, 20, 150);
-      const palm = this.movement === 'abduction' ? 0 : a.pain * 70;
-      const bends = [0, 7 + 16 * a.pain, 4 + 8 * a.pain];
-      const rolls = [roll * 0.6, roll + palm * 0.5, roll + palm];
+      // Slight elbow bend unless the movement sets it, more when guarding
+      const palm = move.palm?.(a.angle) ?? 0;
+      const guard = this.action === 'shoulder_flexion' ? a.pain * 70 : 0;
+      const bend = move.elbow?.(shown);
+      const bends = bend === undefined ? [0, 7 + 16 * a.pain, 4 + 8 * a.pain] : [0, bend, bend];
+      const rolls = [bend === undefined ? palm * 0.6 : 0, palm + guard * 0.5, palm + guard];
       chain.forEach((b, i) => {
         q.copy(base).multiply(turn(X, -bends[i])).multiply(turn(DOWN, a.sign * rolls[i])).multiply(a.hang[i]);
         b.quaternion.slerp(spin(b.parent).invert().multiply(q), a.weight);
@@ -152,15 +202,24 @@ export class ShoulderExam extends EventTarget {
   }
 
   /**
-   * Read the arm angle back from where the shoulder and elbow really are on screen, after breathing and
+   * Read the angle of the current movement back from where the joints really are on screen, after breathing and
    * everything else has been applied, instead of trusting the rotation that was asked for.
    */
   measure(side) {
-    const [, arm, foreArm] = this.arms[side].bones;
-    foreArm.updateWorldMatrix(true, false);
-    const from = new THREE.Vector3().setFromMatrixPosition(arm.matrixWorld);
-    const dir = new THREE.Vector3().setFromMatrixPosition(foreArm.matrixWorld).sub(from).normalize();
-    const torso = spin(this.torso.bone).multiply(this.torso.restInv);
-    return radToDeg(dir.applyQuaternion(torso.invert()).angleTo(DOWN));
+    const { bones: [, arm, foreArm, hand], sign } = this.arms[side];
+    hand.updateWorldMatrix(true, false);
+    const at = (b) => new THREE.Vector3().setFromMatrixPosition(b.matrixWorld);
+    const toBody = spin(this.torso.bone).multiply(this.torso.restInv).invert();
+    const upper = at(foreArm).sub(at(arm)).normalize().applyQuaternion(toBody);
+    const lower = at(hand).sub(at(foreArm)).normalize().applyQuaternion(toBody);
+    const between = radToDeg(upper.angleTo(lower));
+    switch (this.action) {
+      case 'shoulder_adduction': return radToDeg(Math.atan2(-sign * upper.x, -upper.y));
+      case 'external_rotation': return radToDeg(Math.atan2(sign * lower.x, lower.z));
+      case 'internal_rotation': lower.applyQuaternion(clearOfBelly(sign).invert()); return radToDeg(Math.atan2(-sign * lower.x, lower.z));
+      case 'elbow_flexion': return between;
+      case 'elbow_extension': return 90 - between;
+      default: return radToDeg(upper.angleTo(DOWN));
+    }
   }
 }

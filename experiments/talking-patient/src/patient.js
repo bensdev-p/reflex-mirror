@@ -42,7 +42,7 @@ export class Patient {
     this.head.lipsync.en = new LipsyncEn();
   }
 
-  async load(base) {
+  async load(base, caseFile) {
     let rest;
     await this.head.showAvatar({ url: `${base}patient.glb`, body: 'M', lipsyncLang: 'en', baseline: LIDS }, null, (gltf) => {
       rest = readRest(gltf.scene);
@@ -54,7 +54,7 @@ export class Patient {
         o.receiveShadow = true;
       });
     });
-    this.exam = new ShoulderExam(this.head.armature, rest);
+    this.exam = new ShoulderExam(this.head.armature, rest, caseFile);
     this.setExpression('worried');
     this.setPose('patient-sit', 1);
 
@@ -86,6 +86,8 @@ export class Patient {
     if (this.pose === name && ms > 1) return;
     this.pose = name;
     this.head.poseName = name;
+    // The next weight shift is already queued with the pose he had when it was planned, which would sit him back down
+    for (const x of this.head.animQueue) if (x.template.name === 'pose' && x.vs?.pose) x.vs.pose = x.vs.pose.map((p) => p && name);
     this.head.setPoseFromTemplate(this.head.poseTemplates[name], ms);
   }
 

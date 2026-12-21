@@ -21,7 +21,7 @@
 
   <footer>
     <p id="caption" class="caption" aria-live="polite"></p>
-    <p id="status" class="status">Pick a question from the panel</p>
+    <p id="status" class="status">Ask a question to begin</p>
   </footer>
 
   <section class="intro" id="intro">
@@ -37,24 +37,36 @@
   <h2>Test panel</h2>
   <button id="demo" class="primary">Run the whole test</button>
 
-  <h3>Ask him</h3>
+  <h3>Talk to him</h3>
+  <form id="ask" class="line"><input id="request" type="text" autocomplete="off" placeholder="Ask or instruct him" aria-label="Ask a question or give an instruction"><button>Send</button></form>
+  <p class="hint" id="understood" aria-live="polite">Use your own words, or try one of these.</p>
   <div class="grid" id="questions"></div>
-  <form id="typed"><input id="text" type="text" placeholder="Type something for him to say" aria-label="Text to speak"><button>Say</button></form>
-  <p class="hint" id="voiceNote">Typed text uses a voice installed on this computer.</p>
 
-  <h3>Expression</h3>
-  <div class="grid" id="expressions"></div>
-  <label>Grimace <output id="grimaceOut">0%</output><input id="grimace" type="range" min="0" max="100" value="0"></label>
-
-  <h3>Raise the arms</h3>
-  <div class="row">
-    <select id="movement" aria-label="Movement"><option value="flexion">Forward (flexion)</option><option value="abduction">Out to the side (abduction)</option></select>
-    <select id="side" aria-label="Side"><option value="both">Both arms</option><option value="right">Right arm</option><option value="left">Left arm</option></select>
+  <h3>Move an arm</h3>
+  <div class="grid">
+    <select id="movement" aria-label="Movement"></select>
+    <div class="row">
+      <select id="side" aria-label="Side"><option value="bilateral">Both arms</option><option value="right">Right arm</option><option value="left">Left arm</option></select>
+      <select id="until" aria-label="How far"><option value="maximum">As far as he can</option><option value="until_pain">Until it hurts</option></select>
+    </div>
   </div>
-  <label>Right arm limit <output id="limitOut"></output><input id="limit" type="range" min="30" max="170"></label>
-  <label>Pain starts at <output id="onsetOut"></output><input id="onset" type="range" min="10" max="165"></label>
-  <label>Speed <output id="speedOut"></output><input id="speed" type="range" min="20" max="120"></label>
-  <div class="grid two"><button id="raise">Raise</button><button id="lower">Lower</button><button id="sit">Sit</button><button id="stand">Stand</button></div>
+  <div class="grid two"><button id="raise">Start</button><button id="lower">Lower</button><button id="sit">Sit</button><button id="stand">Stand</button></div>
+
+  <details><summary>Case answer and sources</summary><div id="caseNotes"></div></details>
+
+  <details><summary>Try other settings</summary>
+    <p class="hint">These change the right arm for the movement picked above, until you reload.</p>
+    <label>Range <output id="limitOut"></output><input id="limit" type="range" min="10" max="170"></label>
+    <label>Pain from <output id="fromOut"></output><input id="from" type="range" min="0" max="160"></label>
+    <label>Pain to <output id="toOut"></output><input id="to" type="range" min="0" max="170"></label>
+    <label>Speed <output id="speedOut"></output><input id="speed" type="range" min="20" max="120"></label>
+    <label>Grimace <output id="grimaceOut">0%</output><input id="grimace" type="range" min="0" max="100" value="0"></label>
+    <h3>Expression</h3>
+    <div class="grid" id="expressions"></div>
+    <h3>Make him say something</h3>
+    <form id="typed" class="line"><input id="text" type="text" autocomplete="off" aria-label="Text to speak"><button>Say</button></form>
+    <p class="hint" id="voiceNote">Uses a voice installed on this computer.</p>
+  </details>
 
   <h3>Joint check</h3>
   <table><thead><tr><th></th><th>Asked</th><th>Measured</th></tr></thead>

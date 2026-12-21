@@ -1,5 +1,5 @@
 """
-Records the patient's lines with Kokoro (offline, Apache 2.0) and works out when each word is spoken,
+Records the lines of cases/painful-arc.json with Kokoro (offline, Apache 2.0) and works out when each word is spoken,
 so the lips can follow. Writes public/voice/*.mp3 and public/voice/lines.json.
 
   pip install "sherpa-onnx<1.13" numpy soundfile        (ffmpeg is needed too)
@@ -59,7 +59,7 @@ def heard_words(samples, rate):
 
 
 lines = {}
-for key, text in json.loads((here / "voice-lines.json").read_text()).items():
+for key, text in json.loads((here.parent / "cases" / "painful-arc.json").read_text())["lines"].items():
     audio = tts.generate(text, sid=VOICE, speed=SPEED)
     rate = audio.sample_rate
     x = np.array(audio.samples, np.float32)
