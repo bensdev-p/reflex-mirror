@@ -15,6 +15,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import path from 'node:path';
 import * as THREE from 'three';
+import { COLORS, HAIR_SHADES } from '../src/palette.js';
 import { Document, NodeIO } from '@gltf-transform/core';
 import { MeshoptSimplifier } from 'meshoptimizer';
 import { ConvexHull } from 'three/examples/jsm/math/ConvexHull.js';
@@ -28,11 +29,6 @@ await MeshoptSimplifier.ready;
 
 // ---------------------------------------------------------------- look
 
-const COLORS = {
-  skin: '#e2955f', lip: '#b8663f', mouth: '#4a1712', beard: '#4a3026', hair: '#3a2620',
-  brow: '#33211b', sclera: '#f3ece2', iris: '#2b1a12', teeth: '#efe7d8', tongue: '#a8504a',
-  shirt: '#33508f', pants: '#4a444b', shoe: '#2c2a2e',
-};
 const HEAD_SCALE = 1.24; // The mockups have a slightly oversized head
 const HAND_SCALE = 1.16;
 
@@ -498,7 +494,7 @@ function hair() {
       p.clone().addScaledVector(n, r * 0.35),
       new THREE.Quaternion().setFromEuler(new THREE.Euler(rnd() * 6, rnd() * 6, rnd() * 6)),
       new THREE.Vector3(r, r * (0.85 + rnd() * 0.3), r));
-    const col = new THREE.Color(COLORS.hair).multiplyScalar(0.85 + rnd() * 0.45);
+    const col = new THREE.Color(COLORS.hair).multiplyScalar(HAIR_SHADES[0] + rnd() * (HAIR_SHADES[1] - HAIR_SHADES[0]));
     return rigid(new THREE.IcosahedronGeometry(1, 0), 'Head', m, `#${col.getHexString()}`);
   });
 }

@@ -21,6 +21,8 @@ const TOPICS = [
   ['numbness', /\b(numb\w*|tingl\w*|pins and needles|sensation)\b/],
   ['weakness', /\b(weak\w*|strength|drop(ping)? things)\b/],
   ['systemic', /\b(fevers?|chills|sweats?|weight|appetite)\b/],
+  ['stiffness', /\b(stiff\w*|frozen|stuck|loosen\w*|range of motion)\b/],
+  ['daily', /\b(dress\w*|jacket|coat|shirt|bra|seat ?belt|daily|everyday|day to day|activities|hard to do|trouble doing|able to do|can t you do|difficult\w*)\b/],
   ['neck', /\bneck\b/],
   ['allergies', /\ballerg\w*/],
   ['relieving', /\b(better|relie\w*|eases?|helps?|improves?)\b/],

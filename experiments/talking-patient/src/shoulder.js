@@ -53,10 +53,8 @@ export function painAt(pain, angle) {
  * How far each movement goes and where it hurts comes from the case file, never from here.
  */
 export class ShoulderExam extends EventTarget {
-  constructor(armature, rest, caseFile) {
+  constructor(armature, rest) {
     super();
-    this.findings = Object.fromEntries(['Left', 'Right'].map((side) => [side, Object.fromEntries(Object.entries(caseFile.movements).map(
-      ([name, m]) => [name, { range: m.range, pain: null, ...structuredClone(caseFile.findings[side.toLowerCase()]?.[name] ?? {}) }]))]));
     this.speed = 62; // degrees per second for a comfortable movement
     this.holdMs = 2600;
     this.action = 'shoulder_flexion';
@@ -70,6 +68,17 @@ export class ShoulderExam extends EventTarget {
       bones: ['Shoulder', 'Arm', 'ForeArm', 'Hand'].map((n) => this.bone(side + n)),
       hang: ['Arm', 'ForeArm', 'Hand'].map((n) => aim(rest, side + n, [0, -1, 0])),
     }]));
+  }
+
+  /** Take over a case's findings. A finding replaces the normal range for that arm. */
+  setCase({ movements, findings }) {
+    this.next = null;
+    this.phase = 'rest';
+    this.action = 'shoulder_flexion';
+    this.pain = 0;
+    for (const a of Object.values(this.arms)) Object.assign(a, { angle: 0, velocity: 0, goal: 0, weight: 0, active: false, pain: 0 });
+    this.findings = Object.fromEntries(['Left', 'Right'].map((side) => [side, Object.fromEntries(Object.entries(movements).map(
+      ([name, m]) => [name, { range: m.range, pain: null, ...structuredClone(findings[side.toLowerCase()]?.[name] ?? {}) }]))]));
   }
 
   finding(side) { return this.findings[side][this.action]; }
@@ -95,7 +104,7 @@ export class ShoulderExam extends EventTarget {
     for (const a of Object.values(this.arms)) {
       const { range, pain } = this.finding(a.side);
       a.active = side === 'bilateral' || side === a.side.toLowerCase();
-      a.told = a.eased = false;
+      a.told = a.eased = a.stuck = false;
       const asked = requestedRange === 'maximum' ? range : requestedRange === 'until_pain' ? (pain ? pain.from + 0.2 * (pain.to - pain.from) : range) : requestedRange;
       a.goal = a.active ? clamp(asked, 0, range) : 0;
     }
@@ -138,6 +147,10 @@ export class ShoulderExam extends EventTarget {
       a.velocity = damp(a.velocity, want, 7, dt);
       a.angle = clamp(a.angle + a.velocity * dt, 0, f.range);
       if (a.active && Math.abs(gap) > 1.5) settled = false;
+      else if (this.phase === 'raise' && a.active && a.told && !a.stuck && a.pain > 0.45 && a.goal >= f.range) {
+        a.stuck = true; // the joint itself stops here, and it hurts
+        this.dispatchEvent(new CustomEvent('stuck', { detail: { side: a.side } }));
+      }
 
       const engaged = a.active && this.phase !== 'rest' && !(this.phase === 'lower' && a.angle < (this.elbowBent ? 4 : 14));
       a.weight = damp(a.weight, engaged ? 1 : 0, engaged ? 6 : 3.5, dt);
@@ -179,7 +192,7 @@ export class ShoulderExam extends EventTarget {
 
       // The shoulder blade shares the lift; on the sore side the shoulder also hikes up
       const move = MOVEMENTS[this.action];
-      const hike = (move.lifts ? Math.max(0, a.angle - 30) * 0.13 : 0) + 9 * a.pain;
+      const hike = (move.lifts ? Math.max(0, a.angle - 30) * 0.13 : 0) + (this.finding(a.side).hike ?? 9) * a.pain;
       const lifted = spin(clavicle).premultiply(turn(Z, a.sign * hike));
       clavicle.quaternion.slerp(spin(clavicle.parent).invert().multiply(lifted), a.weight);
 

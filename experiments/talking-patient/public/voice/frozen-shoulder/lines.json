@@ -1,0 +1,1194 @@
+{
+ "hello": {
+  "text": "Hi. My left shoulder has gotten really stiff and sore over the last few months.",
+  "audio": "voice/frozen-shoulder/hello.mp3",
+  "words": [
+   "Hi.",
+   "My",
+   "left",
+   "shoulder",
+   "has",
+   "gotten",
+   "really",
+   "stiff",
+   "and",
+   "sore",
+   "over",
+   "the",
+   "last",
+   "few",
+   "months."
+  ],
+  "wtimes": [
+   50,
+   640,
+   920,
+   1160,
+   1560,
+   1720,
+   2040,
+   2400,
+   2760,
+   2960,
+   3320,
+   3520,
+   3680,
+   3920,
+   4200
+  ],
+  "wdurations": [
+   280,
+   280,
+   240,
+   400,
+   160,
+   320,
+   360,
+   360,
+   200,
+   360,
+   200,
+   160,
+   240,
+   280,
+   379
+  ]
+ },
+ "location": {
+  "text": "It's my left shoulder. Kind of deep in the joint, all over.",
+  "audio": "voice/frozen-shoulder/location.mp3",
+  "words": [
+   "It's",
+   "my",
+   "left",
+   "shoulder.",
+   "Kind",
+   "of",
+   "deep",
+   "in",
+   "the",
+   "joint,",
+   "all",
+   "over."
+  ],
+  "wtimes": [
+   0,
+   200,
+   440,
+   720,
+   1320,
+   1560,
+   1720,
+   2000,
+   2120,
+   2240,
+   2640,
+   2960
+  ],
+  "wdurations": [
+   200,
+   240,
+   280,
+   600,
+   240,
+   160,
+   280,
+   120,
+   120,
+   400,
+   320,
+   294
+  ]
+ },
+ "onset": {
+  "text": "It crept up on me. It ached at first, and then it just stopped moving.",
+  "audio": "voice/frozen-shoulder/onset.mp3",
+  "words": [
+   "It",
+   "crept",
+   "up",
+   "on",
+   "me.",
+   "It",
+   "ached",
+   "at",
+   "first,",
+   "and",
+   "then",
+   "it",
+   "just",
+   "stopped",
+   "moving."
+  ],
+  "wtimes": [
+   0,
+   120,
+   440,
+   600,
+   760,
+   1080,
+   1240,
+   1600,
+   1720,
+   2040,
+   2160,
+   2320,
+   2480,
+   2680,
+   3040
+  ],
+  "wdurations": [
+   120,
+   320,
+   160,
+   160,
+   280,
+   160,
+   360,
+   120,
+   320,
+   120,
+   160,
+   160,
+   200,
+   360,
+   424
+  ]
+ },
+ "duration": {
+  "text": "About five months now, and it's been slowly getting stiffer.",
+  "audio": "voice/frozen-shoulder/duration.mp3",
+  "words": [
+   "About",
+   "five",
+   "months",
+   "now,",
+   "and",
+   "it's",
+   "been",
+   "slowly",
+   "getting",
+   "stiffer."
+  ],
+  "wtimes": [
+   0,
+   280,
+   600,
+   1000,
+   1240,
+   1400,
+   1640,
+   1880,
+   2320,
+   2680
+  ],
+  "wdurations": [
+   280,
+   320,
+   400,
+   240,
+   160,
+   240,
+   240,
+   440,
+   360,
+   481
+  ]
+ },
+ "stiffness": {
+  "text": "Yeah, it's really stiff. I can't lift it all the way anymore.",
+  "audio": "voice/frozen-shoulder/stiffness.mp3",
+  "words": [
+   "Yeah,",
+   "it's",
+   "really",
+   "stiff.",
+   "I",
+   "can't",
+   "lift",
+   "it",
+   "all",
+   "the",
+   "way",
+   "anymore."
+  ],
+  "wtimes": [
+   0,
+   200,
+   440,
+   760,
+   1200,
+   1360,
+   1640,
+   1880,
+   2040,
+   2160,
+   2280,
+   2636
+  ],
+  "wdurations": [
+   200,
+   240,
+   320,
+   440,
+   160,
+   280,
+   240,
+   160,
+   120,
+   120,
+   355,
+   356
+  ]
+ },
+ "daily": {
+  "text": "Getting a jacket on is hard. So is reaching my seat belt.",
+  "audio": "voice/frozen-shoulder/daily.mp3",
+  "words": [
+   "Getting",
+   "a",
+   "jacket",
+   "on",
+   "is",
+   "hard.",
+   "So",
+   "is",
+   "reaching",
+   "my",
+   "seat",
+   "belt."
+  ],
+  "wtimes": [
+   0,
+   200,
+   320,
+   720,
+   900,
+   1080,
+   1480,
+   1760,
+   1920,
+   2320,
+   2560,
+   2920
+  ],
+  "wdurations": [
+   200,
+   120,
+   400,
+   180,
+   180,
+   400,
+   280,
+   160,
+   400,
+   240,
+   360,
+   313
+  ]
+ },
+ "aggravating": {
+  "text": "It hurts when I push it as far as it will go, in any direction.",
+  "audio": "voice/frozen-shoulder/aggravating.mp3",
+  "words": [
+   "It",
+   "hurts",
+   "when",
+   "I",
+   "push",
+   "it",
+   "as",
+   "far",
+   "as",
+   "it",
+   "will",
+   "go,",
+   "in",
+   "any",
+   "direction."
+  ],
+  "wtimes": [
+   0,
+   80,
+   400,
+   560,
+   680,
+   960,
+   1080,
+   1200,
+   1400,
+   1560,
+   1640,
+   1840,
+   2120,
+   2280,
+   2600
+  ],
+  "wdurations": [
+   80,
+   320,
+   160,
+   120,
+   280,
+   120,
+   120,
+   200,
+   160,
+   80,
+   200,
+   280,
+   160,
+   320,
+   576
+  ]
+ },
+ "relieving": {
+  "text": "Keeping it still helps. A warm shower helps a little.",
+  "audio": "voice/frozen-shoulder/relieving.mp3",
+  "words": [
+   "Keeping",
+   "it",
+   "still",
+   "helps.",
+   "A",
+   "warm",
+   "shower",
+   "helps",
+   "a",
+   "little."
+  ],
+  "wtimes": [
+   0,
+   240,
+   400,
+   680,
+   1200,
+   1360,
+   1720,
+   2080,
+   2440,
+   2560
+  ],
+  "wdurations": [
+   240,
+   160,
+   280,
+   505,
+   160,
+   360,
+   360,
+   360,
+   120,
+   264
+  ]
+ },
+ "quality": {
+  "text": "It's a deep ache, and it gets sharp if I push it.",
+  "audio": "voice/frozen-shoulder/quality.mp3",
+  "words": [
+   "It's",
+   "a",
+   "deep",
+   "ache,",
+   "and",
+   "it",
+   "gets",
+   "sharp",
+   "if",
+   "I",
+   "push",
+   "it."
+  ],
+  "wtimes": [
+   0,
+   160,
+   280,
+   560,
+   800,
+   960,
+   1080,
+   1320,
+   1600,
+   1720,
+   1880,
+   2240
+  ],
+  "wdurations": [
+   160,
+   120,
+   280,
+   240,
+   160,
+   120,
+   240,
+   280,
+   120,
+   160,
+   360,
+   111
+  ]
+ },
+ "severity": {
+  "text": "Maybe a seven when I push it. About a three the rest of the time.",
+  "audio": "voice/frozen-shoulder/severity.mp3",
+  "words": [
+   "Maybe",
+   "a",
+   "seven",
+   "when",
+   "I",
+   "push",
+   "it.",
+   "About",
+   "a",
+   "three",
+   "the",
+   "rest",
+   "of",
+   "the",
+   "time."
+  ],
+  "wtimes": [
+   50,
+   240,
+   360,
+   680,
+   800,
+   960,
+   1280,
+   1480,
+   1760,
+   1920,
+   2160,
+   2320,
+   2600,
+   2720,
+   2920
+  ],
+  "wdurations": [
+   190,
+   120,
+   320,
+   120,
+   160,
+   320,
+   200,
+   280,
+   160,
+   240,
+   160,
+   280,
+   120,
+   200,
+   332
+  ]
+ },
+ "radiation": {
+  "text": "Sometimes the top of my arm aches. Nothing past the elbow.",
+  "audio": "voice/frozen-shoulder/radiation.mp3",
+  "words": [
+   "Sometimes",
+   "the",
+   "top",
+   "of",
+   "my",
+   "arm",
+   "aches.",
+   "Nothing",
+   "past",
+   "the",
+   "elbow."
+  ],
+  "wtimes": [
+   0,
+   440,
+   600,
+   840,
+   920,
+   1120,
+   1440,
+   1880,
+   2320,
+   2600,
+   2800
+  ],
+  "wdurations": [
+   440,
+   160,
+   240,
+   80,
+   200,
+   320,
+   440,
+   440,
+   280,
+   200,
+   473
+  ]
+ },
+ "night": {
+  "text": "Yeah, I can't sleep on that side. It wakes me up most nights.",
+  "audio": "voice/frozen-shoulder/night.mp3",
+  "words": [
+   "Yeah,",
+   "I",
+   "can't",
+   "sleep",
+   "on",
+   "that",
+   "side.",
+   "It",
+   "wakes",
+   "me",
+   "up",
+   "most",
+   "nights."
+  ],
+  "wtimes": [
+   50,
+   200,
+   320,
+   520,
+   840,
+   960,
+   1200,
+   1640,
+   1880,
+   2160,
+   2320,
+   2480,
+   2800
+  ],
+  "wdurations": [
+   150,
+   120,
+   200,
+   320,
+   120,
+   240,
+   430,
+   240,
+   280,
+   160,
+   160,
+   320,
+   434
+  ]
+ },
+ "numbness": {
+  "text": "No, no numbness or tingling.",
+  "audio": "voice/frozen-shoulder/numbness.mp3",
+  "words": [
+   "No,",
+   "no",
+   "numbness",
+   "or",
+   "tingling."
+  ],
+  "wtimes": [
+   0,
+   200,
+   400,
+   840,
+   1000
+  ],
+  "wdurations": [
+   200,
+   200,
+   440,
+   160,
+   555
+  ]
+ },
+ "weakness": {
+  "text": "I don't think it's weak. It's more like something is blocking it.",
+  "audio": "voice/frozen-shoulder/weakness.mp3",
+  "words": [
+   "I",
+   "don't",
+   "think",
+   "it's",
+   "weak.",
+   "It's",
+   "more",
+   "like",
+   "something",
+   "is",
+   "blocking",
+   "it."
+  ],
+  "wtimes": [
+   0,
+   40,
+   280,
+   480,
+   720,
+   1080,
+   1400,
+   1600,
+   1840,
+   2060,
+   2280,
+   2800
+  ],
+  "wdurations": [
+   40,
+   240,
+   200,
+   240,
+   360,
+   320,
+   200,
+   240,
+   220,
+   220,
+   520,
+   118
+  ]
+ },
+ "injury": {
+  "text": "No, I never fell or hurt it. That's what's strange.",
+  "audio": "voice/frozen-shoulder/injury.mp3",
+  "words": [
+   "No,",
+   "I",
+   "never",
+   "fell",
+   "or",
+   "hurt",
+   "it.",
+   "That's",
+   "what's",
+   "strange."
+  ],
+  "wtimes": [
+   0,
+   200,
+   360,
+   680,
+   920,
+   1140,
+   1360,
+   1560,
+   1840,
+   2120
+  ],
+  "wdurations": [
+   200,
+   160,
+   320,
+   240,
+   220,
+   220,
+   200,
+   280,
+   280,
+   655
+  ]
+ },
+ "before": {
+  "text": "No, never. My other shoulder is fine.",
+  "audio": "voice/frozen-shoulder/before.mp3",
+  "words": [
+   "No,",
+   "never.",
+   "My",
+   "other",
+   "shoulder",
+   "is",
+   "fine."
+  ],
+  "wtimes": [
+   0,
+   320,
+   840,
+   1080,
+   1360,
+   1760,
+   2000
+  ],
+  "wdurations": [
+   280,
+   505,
+   240,
+   280,
+   400,
+   240,
+   382
+  ]
+ },
+ "systemic": {
+  "text": "No, no fever, and my weight is the same.",
+  "audio": "voice/frozen-shoulder/systemic.mp3",
+  "words": [
+   "No,",
+   "no",
+   "fever,",
+   "and",
+   "my",
+   "weight",
+   "is",
+   "the",
+   "same."
+  ],
+  "wtimes": [
+   0,
+   200,
+   400,
+   800,
+   960,
+   1160,
+   1480,
+   1680,
+   1880
+  ],
+  "wdurations": [
+   200,
+   200,
+   400,
+   160,
+   200,
+   320,
+   200,
+   200,
+   340
+  ]
+ },
+ "neck": {
+  "text": "My neck feels fine.",
+  "audio": "voice/frozen-shoulder/neck.mp3",
+  "words": [
+   "My",
+   "neck",
+   "feels",
+   "fine."
+  ],
+  "wtimes": [
+   0,
+   160,
+   400,
+   800
+  ],
+  "wdurations": [
+   160,
+   240,
+   400,
+   415
+  ]
+ },
+ "medicines": {
+  "text": "I take metformin, and some ibuprofen for the shoulder.",
+  "audio": "voice/frozen-shoulder/medicines.mp3",
+  "words": [
+   "I",
+   "take",
+   "metformin,",
+   "and",
+   "some",
+   "ibuprofen",
+   "for",
+   "the",
+   "shoulder."
+  ],
+  "wtimes": [
+   0,
+   120,
+   600,
+   1080,
+   1240,
+   1740,
+   2240,
+   2360,
+   2520
+  ],
+  "wdurations": [
+   120,
+   430,
+   480,
+   160,
+   430,
+   500,
+   120,
+   160,
+   429
+  ]
+ },
+ "allergies": {
+  "text": "No allergies that I know of.",
+  "audio": "voice/frozen-shoulder/allergies.mp3",
+  "words": [
+   "No",
+   "allergies",
+   "that",
+   "I",
+   "know",
+   "of."
+  ],
+  "wtimes": [
+   50,
+   425,
+   800,
+   960,
+   1160,
+   1440
+  ],
+  "wdurations": [
+   280,
+   375,
+   160,
+   200,
+   280,
+   200
+  ]
+ },
+ "conditions": {
+  "text": "I have type two diabetes. I've had it about ten years.",
+  "audio": "voice/frozen-shoulder/conditions.mp3",
+  "words": [
+   "I",
+   "have",
+   "type",
+   "two",
+   "diabetes.",
+   "I've",
+   "had",
+   "it",
+   "about",
+   "ten",
+   "years."
+  ],
+  "wtimes": [
+   0,
+   80,
+   340,
+   600,
+   1160,
+   1720,
+   2040,
+   2160,
+   2320,
+   2600,
+   2880
+  ],
+  "wdurations": [
+   80,
+   260,
+   260,
+   355,
+   560,
+   320,
+   120,
+   160,
+   280,
+   280,
+   412
+  ]
+ },
+ "work": {
+  "text": "I work at a desk, so mostly typing.",
+  "audio": "voice/frozen-shoulder/work.mp3",
+  "words": [
+   "I",
+   "work",
+   "at",
+   "a",
+   "desk,",
+   "so",
+   "mostly",
+   "typing."
+  ],
+  "wtimes": [
+   0,
+   120,
+   320,
+   440,
+   560,
+   920,
+   1120,
+   1520
+  ],
+  "wdurations": [
+   120,
+   200,
+   120,
+   120,
+   360,
+   200,
+   400,
+   478
+  ]
+ },
+ "worried": {
+  "text": "I'm worried it's going to stay like this.",
+  "audio": "voice/frozen-shoulder/worried.mp3",
+  "words": [
+   "I'm",
+   "worried",
+   "it's",
+   "going",
+   "to",
+   "stay",
+   "like",
+   "this."
+  ],
+  "wtimes": [
+   0,
+   160,
+   480,
+   680,
+   840,
+   960,
+   1240,
+   1520
+  ],
+  "wdurations": [
+   160,
+   320,
+   200,
+   160,
+   120,
+   280,
+   280,
+   257
+  ]
+ },
+ "thanks": {
+  "text": "Thank you. I appreciate it.",
+  "audio": "voice/frozen-shoulder/thanks.mp3",
+  "words": [
+   "Thank",
+   "you.",
+   "I",
+   "appreciate",
+   "it."
+  ],
+  "wtimes": [
+   0,
+   360,
+   760,
+   1000,
+   1760
+  ],
+  "wdurations": [
+   360,
+   355,
+   205,
+   760,
+   119
+  ]
+ },
+ "try": {
+  "text": "Okay, I'll lift both arms. The left one won't go far.",
+  "audio": "voice/frozen-shoulder/try.mp3",
+  "words": [
+   "Okay,",
+   "I'll",
+   "lift",
+   "both",
+   "arms.",
+   "The",
+   "left",
+   "one",
+   "won't",
+   "go",
+   "far."
+  ],
+  "wtimes": [
+   50,
+   320,
+   560,
+   840,
+   1160,
+   1600,
+   1840,
+   2160,
+   2360,
+   2600,
+   2840
+  ],
+  "wdurations": [
+   270,
+   240,
+   280,
+   320,
+   430,
+   240,
+   320,
+   200,
+   240,
+   240,
+   355
+  ]
+ },
+ "okay": {
+  "text": "Okay.",
+  "audio": "voice/frozen-shoulder/okay.mp3",
+  "words": [
+   "Okay."
+  ],
+  "wtimes": [
+   50
+  ],
+  "wdurations": [
+   430
+  ]
+ },
+ "limit": {
+  "text": "Ah. That's as far as it goes. It just stops.",
+  "audio": "voice/frozen-shoulder/limit.mp3",
+  "words": [
+   "Ah.",
+   "That's",
+   "as",
+   "far",
+   "as",
+   "it",
+   "goes.",
+   "It",
+   "just",
+   "stops."
+  ],
+  "wtimes": [
+   50,
+   560,
+   920,
+   1080,
+   1280,
+   1440,
+   1600,
+   2080,
+   2320,
+   2600
+  ],
+  "wdurations": [
+   280,
+   360,
+   160,
+   200,
+   160,
+   160,
+   430,
+   240,
+   280,
+   505
+  ]
+ },
+ "painless": {
+  "text": "That one feels normal.",
+  "audio": "voice/frozen-shoulder/painless.mp3",
+  "words": [
+   "That",
+   "one",
+   "feels",
+   "normal."
+  ],
+  "wtimes": [
+   0,
+   200,
+   440,
+   840
+  ],
+  "wdurations": [
+   200,
+   240,
+   400,
+   475
+  ]
+ },
+ "stopped": {
+  "text": "There. That's where it starts to hurt.",
+  "audio": "voice/frozen-shoulder/stopped.mp3",
+  "words": [
+   "There.",
+   "That's",
+   "where",
+   "it",
+   "starts",
+   "to",
+   "hurt."
+  ],
+  "wtimes": [
+   0,
+   480,
+   920,
+   1080,
+   1240,
+   1600,
+   1800
+  ],
+  "wdurations": [
+   480,
+   440,
+   160,
+   160,
+   360,
+   200,
+   291
+  ]
+ },
+ "relief": {
+  "text": "Okay. It's better when I let it hang.",
+  "audio": "voice/frozen-shoulder/relief.mp3",
+  "words": [
+   "Okay.",
+   "It's",
+   "better",
+   "when",
+   "I",
+   "let",
+   "it",
+   "hang."
+  ],
+  "wtimes": [
+   50,
+   600,
+   1000,
+   1320,
+   1480,
+   1640,
+   1840,
+   2040
+  ],
+  "wdurations": [
+   430,
+   400,
+   320,
+   160,
+   160,
+   200,
+   200,
+   273
+  ]
+ },
+ "unsure": {
+  "text": "Sorry, could you say that another way?",
+  "audio": "voice/frozen-shoulder/unsure.mp3",
+  "words": [
+   "Sorry,",
+   "could",
+   "you",
+   "say",
+   "that",
+   "another",
+   "way?"
+  ],
+  "wtimes": [
+   0,
+   400,
+   560,
+   720,
+   920,
+   1120,
+   1520
+  ],
+  "wdurations": [
+   400,
+   160,
+   160,
+   200,
+   200,
+   400,
+   230
+  ]
+ }
+}

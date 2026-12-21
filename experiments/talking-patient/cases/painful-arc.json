@@ -1,8 +1,13 @@
 {
   "id": "painful-arc",
+  "patient": { "name": "Daniel", "age": 34 },
+  "sore": "right",
+  "voice": "am_michael",
+  "look": {},
   "title": "Shoulder pain",
   "task": "Take a focused history and examine the right shoulder.",
   "minutes": 12,
+  "demo": ["overhead", "worried"],
   "review": "Not reviewed by a clinician. Practice only, not for assessment.",
   "diagnosis": "Subacromial pain (rotator cuff tendinopathy pattern), right shoulder",
   "teaching": "Pain through the middle of the lift, 60 to 120 degrees, that eases above it, with the full range still there.",
@@ -18,8 +23,8 @@
   },
   "findings": {
     "right": {
-      "shoulder_flexion": { "pain": { "from": 60, "to": 120, "after": 0.12 }, "basis": "source", "sources": ["arc", "arcTest", "cuffRange"] },
-      "shoulder_abduction": { "pain": { "from": 60, "to": 120, "after": 0.12 }, "basis": "source", "sources": ["arc", "arcTest", "cuffRange"] }
+      "shoulder_flexion": { "pain": {"from": 60, "to": 120, "after": 0.12}, "basis": "source", "sources": ["arc", "arcTest", "cuffRange"] },
+      "shoulder_abduction": { "pain": {"from": 60, "to": 120, "after": 0.12}, "basis": "source", "sources": ["arc", "arcTest", "cuffRange"] }
     },
     "left": {}
   },
@@ -61,7 +66,9 @@
     "conditions": { "line": "conditions", "mood": "neutral" },
     "work": { "line": "work", "mood": "neutral" },
     "concerns": { "line": "worried", "mood": "sad" },
-    "thanks": { "line": "thanks", "mood": "relieved" }
+    "thanks": { "line": "thanks", "mood": "relieved" },
+    "stiffness": { "line": "stiffness", "mood": "neutral" },
+    "daily": { "line": "daily", "mood": "worried" }
   },
   "lines": {
     "hello": "Hi. My right shoulder has been bothering me for about three weeks.",
@@ -93,6 +100,8 @@
     "painless": "That one doesn't hurt.",
     "stopped": "There. That's where it starts to hurt.",
     "relief": "Okay. It feels better once it's back down.",
-    "unsure": "Sorry, could you say that another way?"
+    "unsure": "Sorry, could you say that another way?",
+    "stiffness": "No, it isn't stiff. It moves fine, it just hurts partway up.",
+    "daily": "Putting things on a high shelf is the worst part."
   }
 }

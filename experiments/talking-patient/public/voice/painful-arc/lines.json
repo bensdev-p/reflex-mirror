@@ -1,7 +1,7 @@
 {
  "hello": {
   "text": "Hi. My right shoulder has been bothering me for about three weeks.",
-  "audio": "voice/hello.mp3",
+  "audio": "voice/painful-arc/hello.mp3",
   "words": [
    "Hi.",
    "My",
@@ -47,7 +47,7 @@
  },
  "location": {
   "text": "It's my right shoulder, around the outside here.",
-  "audio": "voice/location.mp3",
+  "audio": "voice/painful-arc/location.mp3",
   "words": [
    "It's",
    "my",
@@ -81,7 +81,7 @@
  },
  "onset": {
   "text": "It started after I painted my kitchen ceiling. Nothing popped, it just got sore.",
-  "audio": "voice/onset.mp3",
+  "audio": "voice/painful-arc/onset.mp3",
   "words": [
    "It",
    "started",
@@ -133,7 +133,7 @@
  },
  "duration": {
   "text": "About three weeks now. It comes and goes.",
-  "audio": "voice/duration.mp3",
+  "audio": "voice/painful-arc/duration.mp3",
   "words": [
    "About",
    "three",
@@ -167,7 +167,7 @@
  },
  "overhead": {
   "text": "It hurts when I reach overhead.",
-  "audio": "voice/overhead.mp3",
+  "audio": "voice/painful-arc/overhead.mp3",
   "words": [
    "It",
    "hurts",
@@ -195,7 +195,7 @@
  },
  "relieving": {
   "text": "Resting it helps. It's fine if I keep my arm down.",
-  "audio": "voice/relieving.mp3",
+  "audio": "voice/painful-arc/relieving.mp3",
   "words": [
    "Resting",
    "it",
@@ -238,7 +238,7 @@
  },
  "quality": {
   "text": "It's a dull ache, and it gets sharp when I lift my arm.",
-  "audio": "voice/quality.mp3",
+  "audio": "voice/painful-arc/quality.mp3",
   "words": [
    "It's",
    "a",
@@ -287,7 +287,7 @@
  },
  "severity": {
   "text": "Maybe a six out of ten when I reach up. Barely a one when I rest.",
-  "audio": "voice/severity.mp3",
+  "audio": "voice/painful-arc/severity.mp3",
   "words": [
    "Maybe",
    "a",
@@ -345,7 +345,7 @@
  },
  "radiation": {
   "text": "It goes a little way down my upper arm. Never past the elbow.",
-  "audio": "voice/radiation.mp3",
+  "audio": "voice/painful-arc/radiation.mp3",
   "words": [
    "It",
    "goes",
@@ -394,7 +394,7 @@
  },
  "night": {
   "text": "Yeah, if I roll onto that side it wakes me up.",
-  "audio": "voice/night.mp3",
+  "audio": "voice/painful-arc/night.mp3",
   "words": [
    "Yeah,",
    "if",
@@ -437,7 +437,7 @@
  },
  "numbness": {
   "text": "No, no numbness or tingling.",
-  "audio": "voice/numbness.mp3",
+  "audio": "voice/painful-arc/numbness.mp3",
   "words": [
    "No,",
    "no",
@@ -462,7 +462,7 @@
  },
  "weakness": {
   "text": "It doesn't feel weak. It just hurts to use it.",
-  "audio": "voice/weakness.mp3",
+  "audio": "voice/painful-arc/weakness.mp3",
   "words": [
    "It",
    "doesn't",
@@ -502,7 +502,7 @@
  },
  "injury": {
   "text": "No, I didn't fall or hit it.",
-  "audio": "voice/injury.mp3",
+  "audio": "voice/painful-arc/injury.mp3",
   "words": [
    "No,",
    "I",
@@ -533,7 +533,7 @@
  },
  "before": {
   "text": "No, I've never had trouble with it before.",
-  "audio": "voice/before.mp3",
+  "audio": "voice/painful-arc/before.mp3",
   "words": [
    "No,",
    "I've",
@@ -567,7 +567,7 @@
  },
  "systemic": {
   "text": "No, no fever, and my weight hasn't changed.",
-  "audio": "voice/systemic.mp3",
+  "audio": "voice/painful-arc/systemic.mp3",
   "words": [
    "No,",
    "no",
@@ -601,7 +601,7 @@
  },
  "neck": {
   "text": "My neck feels fine.",
-  "audio": "voice/neck.mp3",
+  "audio": "voice/painful-arc/neck.mp3",
   "words": [
    "My",
    "neck",
@@ -623,7 +623,7 @@
  },
  "medicines": {
   "text": "Just some ibuprofen. It helps a bit.",
-  "audio": "voice/medicines.mp3",
+  "audio": "voice/painful-arc/medicines.mp3",
   "words": [
    "Just",
    "some",
@@ -654,7 +654,7 @@
  },
  "allergies": {
   "text": "No allergies that I know of.",
-  "audio": "voice/allergies.mp3",
+  "audio": "voice/painful-arc/allergies.mp3",
   "words": [
    "No",
    "allergies",
@@ -682,7 +682,7 @@
  },
  "conditions": {
   "text": "No, I'm pretty healthy otherwise.",
-  "audio": "voice/conditions.mp3",
+  "audio": "voice/painful-arc/conditions.mp3",
   "words": [
    "No,",
    "I'm",
@@ -707,7 +707,7 @@
  },
  "work": {
   "text": "I stock shelves, so I'm reaching up all day.",
-  "audio": "voice/work.mp3",
+  "audio": "voice/painful-arc/work.mp3",
   "words": [
    "I",
    "stock",
@@ -744,7 +744,7 @@
  },
  "worried": {
   "text": "I'm a little worried I tore something. I need my arm for work.",
-  "audio": "voice/worried.mp3",
+  "audio": "voice/painful-arc/worried.mp3",
   "words": [
    "I'm",
    "a",
@@ -793,7 +793,7 @@
  },
  "thanks": {
   "text": "Thank you. I appreciate it.",
-  "audio": "voice/thanks.mp3",
+  "audio": "voice/painful-arc/thanks.mp3",
   "words": [
    "Thank",
    "you.",
@@ -818,7 +818,7 @@
  },
  "try": {
   "text": "Okay, I'll lift both arms as far as I can.",
-  "audio": "voice/try.mp3",
+  "audio": "voice/painful-arc/try.mp3",
   "words": [
    "Okay,",
    "I'll",
@@ -858,7 +858,7 @@
  },
  "okay": {
   "text": "Okay.",
-  "audio": "voice/okay.mp3",
+  "audio": "voice/painful-arc/okay.mp3",
   "words": [
    "Okay."
   ],
@@ -871,7 +871,7 @@
  },
  "arc": {
   "text": "Ow. It hurts right about there.",
-  "audio": "voice/arc.mp3",
+  "audio": "voice/painful-arc/arc.mp3",
   "words": [
    "Ow.",
    "It",
@@ -899,7 +899,7 @@
  },
  "eases": {
   "text": "Huh. It eases off up here.",
-  "audio": "voice/eases.mp3",
+  "audio": "voice/painful-arc/eases.mp3",
   "words": [
    "Huh.",
    "It",
@@ -927,7 +927,7 @@
  },
  "painless": {
   "text": "That one doesn't hurt.",
-  "audio": "voice/painless.mp3",
+  "audio": "voice/painful-arc/painless.mp3",
   "words": [
    "That",
    "one",
@@ -949,7 +949,7 @@
  },
  "stopped": {
   "text": "There. That's where it starts to hurt.",
-  "audio": "voice/stopped.mp3",
+  "audio": "voice/painful-arc/stopped.mp3",
   "words": [
    "There.",
    "That's",
@@ -980,7 +980,7 @@
  },
  "relief": {
   "text": "Okay. It feels better once it's back down.",
-  "audio": "voice/relief.mp3",
+  "audio": "voice/painful-arc/relief.mp3",
   "words": [
    "Okay.",
    "It",
@@ -1014,7 +1014,7 @@
  },
  "unsure": {
   "text": "Sorry, could you say that another way?",
-  "audio": "voice/unsure.mp3",
+  "audio": "voice/painful-arc/unsure.mp3",
   "words": [
    "Sorry,",
    "could",
@@ -1041,6 +1041,92 @@
    240,
    440,
    219
+  ]
+ },
+ "stiffness": {
+  "text": "No, it isn't stiff. It moves fine, it just hurts partway up.",
+  "audio": "voice/painful-arc/stiffness.mp3",
+  "words": [
+   "No,",
+   "it",
+   "isn't",
+   "stiff.",
+   "It",
+   "moves",
+   "fine,",
+   "it",
+   "just",
+   "hurts",
+   "partway",
+   "up."
+  ],
+  "wtimes": [
+   0,
+   320,
+   480,
+   840,
+   1280,
+   1520,
+   1920,
+   2320,
+   2480,
+   2720,
+   3240,
+   3760
+  ],
+  "wdurations": [
+   280,
+   160,
+   360,
+   440,
+   240,
+   400,
+   400,
+   160,
+   240,
+   505,
+   520,
+   146
+  ]
+ },
+ "daily": {
+  "text": "Putting things on a high shelf is the worst part.",
+  "audio": "voice/painful-arc/daily.mp3",
+  "words": [
+   "Putting",
+   "things",
+   "on",
+   "a",
+   "high",
+   "shelf",
+   "is",
+   "the",
+   "worst",
+   "part."
+  ],
+  "wtimes": [
+   0,
+   280,
+   640,
+   800,
+   960,
+   1240,
+   1720,
+   1920,
+   2080,
+   2520
+  ],
+  "wdurations": [
+   280,
+   360,
+   160,
+   160,
+   280,
+   480,
+   200,
+   160,
+   440,
+   176
   ]
  }
 }

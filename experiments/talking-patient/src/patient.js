@@ -3,6 +3,7 @@ import { TalkingHead } from '@met4citizen/talkinghead';
 import { LipsyncEn } from '@met4citizen/talkinghead/modules/lipsync-en.mjs';
 import { readRest, buildPoses } from './poses.js';
 import { ShoulderExam } from './shoulder.js';
+import { dress } from './palette.js';
 
 /** Resting faces. Each one is a TalkingHead mood, so blinking and small movements carry on. */
 export const EXPRESSIONS = {
@@ -42,7 +43,8 @@ export class Patient {
     this.head.lipsync.en = new LipsyncEn();
   }
 
-  async load(base, caseFile) {
+  async load(base) {
+    this.base = base;
     let rest;
     await this.head.showAvatar({ url: `${base}patient.glb`, body: 'M', lipsyncLang: 'en', baseline: LIDS }, null, (gltf) => {
       rest = readRest(gltf.scene);
@@ -54,15 +56,26 @@ export class Patient {
         o.receiveShadow = true;
       });
     });
-    this.exam = new ShoulderExam(this.head.armature, rest, caseFile);
+    this.exam = new ShoulderExam(this.head.armature, rest);
     this.setExpression('worried');
     this.setPose('patient-sit', 1);
+  }
 
-    this.lines = await (await fetch(`${base}voice/lines.json`)).json();
-    await Promise.all(Object.values(this.lines).map(async (l) => {
-      const data = await (await fetch(base + l.audio)).arrayBuffer();
+  /** Become the person in this case: findings, voice and looks. Resolves to false if another was picked meanwhile. */
+  async setCase(caseFile, stillWanted = () => true) {
+    this.stopSpeaking();
+    const lines = await (await fetch(`${this.base}voice/${caseFile.id}/lines.json`)).json();
+    await Promise.all(Object.values(lines).map(async (l) => {
+      const data = await (await fetch(this.base + l.audio)).arrayBuffer();
       l.buffer = await this.head.audioCtx.decodeAudioData(data);
     }));
+    if (!stillWanted()) return false;
+    this.lines = lines;
+    this.exam.setCase(caseFile);
+    dress(this.head.armature, caseFile.look);
+    this.setExpression('worried');
+    this.setPose('patient-sit', 1);
+    return true;
   }
 
   #installPosesAndMoods(rest) {
