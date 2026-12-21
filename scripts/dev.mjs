@@ -50,7 +50,7 @@ if (testing) {
 
 const vite = join(root, 'node_modules', 'vite', 'bin', 'vite.js')
 if (!existsSync(vite)) {
-  console.error('Run "npm install" first.')
+  console.error('Run "npm ci" first.')
   process.exit(1)
 }
 

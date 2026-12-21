@@ -6,5 +6,6 @@
 - Every screen must work from the keyboard actions in `apps/mirror/src/lib/remote.ts`.
 - Never write to an Anki collection directly.
 - Before committing, run `npm test`, `npm run build` and `npm run test:backend`.
+- Install with `npm ci`. Use `npm install` only to change a dependency, and commit the lock file with it.
 
 See `docs/ARCHITECTURE.md` and `docs/DESIGN_SYSTEM.md`.

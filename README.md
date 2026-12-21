@@ -17,13 +17,13 @@ Then open **Command Prompt** (not PowerShell, which may block `npm`) and run:
 ```bat
 git clone https://github.com/bensdev-p/reflex-mirror.git
 cd reflex-mirror
-npm install
+npm ci
 npm run dev
 ```
 
 Open <http://127.0.0.1:5173> in Chrome or Edge. The first start takes about a minute longer while it sets up Python. Press `Ctrl+C` to stop.
 
-Next time, you only need `cd reflex-mirror` and `npm run dev`. To get new changes, run `git pull` and `npm install` first.
+Next time, you only need `cd reflex-mirror` and `npm run dev`. To get new changes, stop Reflex, then run `git pull` and `npm ci` first.
 
 ### If something goes wrong
 
@@ -32,6 +32,7 @@ Next time, you only need `cd reflex-mirror` and `npm run dev`. To get new change
 | `running scripts is disabled on this system` | You are in PowerShell. Use Command Prompt. |
 | `'npm' is not recognized` | Install Node.js, then open a new Command Prompt. |
 | `Python 3.11 or newer was not found` | Install Python with the PATH box ticked, then open a new Command Prompt. The interface still runs without it. |
+| `Your local changes to ... package-lock.json would be overwritten` | Run `git checkout -- package-lock.json` and try again. Use `npm ci`, not `npm install`, because `npm install` can change that file. |
 | `Port 5173 is already in use` | Reflex is already running in another window. Close that one. |
 
 ## Try it without a mouse
