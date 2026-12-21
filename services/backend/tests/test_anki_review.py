@@ -41,6 +41,9 @@ class FakeAnki:
         ]
 
     def decks_getCounts(self, deck, session):
+        if deck["id"] == "1":
+            # Anki leaves an empty Default deck out of its deck tree.
+            raise AnkiError("notFound", "Deck counts unavailable.")
         due = len(self.queue) if deck["id"] == "2" else 0
         return {"new": due, "learning": 0, "review": 0, "total": due}
 

@@ -77,7 +77,13 @@ class AnkiReview:
         for deck in self._anki.call("decks.list", session=session):
             if "::" in deck["name"] or deck["kind"] != "normal":
                 continue
-            counts = self._anki.call("decks.getCounts", deck={"id": deck["id"]}, session=session)
+            try:
+                counts = self._anki.call("decks.getCounts", deck={"id": deck["id"]}, session=session)
+            except AnkiError as error:
+                if error.kind != "notFound":
+                    raise
+                # Anki lists an empty Default deck but has no counts for it.
+                continue
             due = counts["new"] + counts["learning"] + counts["review"]
             if due:
                 decks.append({"id": deck["id"], "name": deck["name"], "due": due})
