@@ -17,15 +17,16 @@ const keys = [
   ['Left', 'Again'],
   ['Down', 'Hard'],
   ['Right', 'Easy'],
+  ['Up', 'Scroll a long card'],
   ['Backspace', 'Undo or go back'],
   ['Hold Space', 'Pause, or open settings'],
   ['H or Esc', 'Home'],
 ]
 
 const faultLabels: Record<Fault, string> = {
-  weather: 'Weather is down',
-  anki: 'Anki is not connected',
-  patient: 'Patient view crashes',
+  weather: 'Turn off the weather',
+  anki: 'Turn off Anki',
+  patient: 'Crash the patient view',
 }
 
 /** Laptop-only tools. The mirror itself never shows this. */
@@ -33,6 +34,7 @@ export function DeveloperPanel({ actualSize, onToggleSize }: { actualSize: boole
   const route = useStore((s) => s.route)
   const faults = useStore((s) => s.faults)
   const roomPreview = useStore((s) => s.roomPreview)
+  const live = useStore((s) => s.settings.cards === 'anki')
   const online = useStore((s) => s.backendOnline)
   return (
     <aside
@@ -43,7 +45,7 @@ export function DeveloperPanel({ actualSize, onToggleSize }: { actualSize: boole
         <p className="text-lg font-semibold">Laptop preview</p>
         <p className="mt-1 text-muted">
           <span className={online ? 'text-mint' : 'text-gold'}>{online ? 'Backend connected' : 'Backend not running'}</span>
-          . All data is made up.
+          . {live ? 'Cards come from Anki. The rest is made up.' : 'All data is made up.'}
         </p>
       </div>
       <section>
@@ -77,7 +79,7 @@ export function DeveloperPanel({ actualSize, onToggleSize }: { actualSize: boole
         <Check label="Actual size, 1080 x 1920" checked={actualSize} onChange={onToggleSize} />
       </section>
       <section className="flex flex-col gap-2">
-        <h2>Pretend something broke</h2>
+        <h2>Test a failure</h2>
         {(Object.keys(faultLabels) as Fault[]).map((fault) => (
           <Check
             key={fault}

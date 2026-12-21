@@ -2,7 +2,7 @@
 
 A study mirror: hands-free Anki reviews, a practice patient, daily medical games and a quiet dashboard on a 1080 x 1920 portrait display.
 
-This is the first clickable prototype. Everything runs on your own computer, and **all data is made up**. It does not touch Anki, the microphone or the camera.
+Everything runs on your own computer. It starts with made-up cards, and can review real ones through Anki. The weather, calendar and patient are still made up, and nothing uses the microphone or the camera.
 
 ## Run it on Windows
 
@@ -35,6 +35,32 @@ Next time, you only need `cd reflex-mirror` and `npm run dev`. To get new change
 | `Your local changes to ... package-lock.json would be overwritten` | Run `git checkout -- package-lock.json` and try again. Use `npm ci`, not `npm install`, because `npm install` can change that file. |
 | `Port 5173 is already in use` | Reflex is already running in another window. Close that one. |
 
+## Use real Anki cards
+
+Reflex works through Anki on the same computer. Anki picks the cards and does all the scheduling.
+
+**Reflex only works in an Anki profile named `Reflex Test`.** In any other profile it reads nothing and rates nothing, so your normal collection stays untouched while we test.
+
+1. Install [Anki](https://apps.ankiweb.net/).
+2. In Anki, choose **Tools, Add-ons, Get Add-ons**, enter `2055492159` (AnkiConnect), and restart Anki.
+3. Choose **File, Switch Profile, Add**, name it exactly `Reflex Test`, and open it.
+4. **Don't sign in to AnkiWeb in this profile.** Practice ratings should never sync to a real account.
+5. Bring in some cards with **File, Import** and an `.apkg` deck. To copy a deck of your own, open your normal profile first and use **File, Export** with media included. That only makes a file.
+6. Start Reflex, open Settings (hold the logo) and switch on **Use my Anki cards**.
+
+A `.colpkg` file replaces everything in the open profile. Import one only while `Reflex Test` is open.
+
+Keep Anki running while you review. It can stay behind other windows.
+
+| What the mirror says | What to do |
+|---|---|
+| Can't reach Anki | Start Anki. The mirror notices within a few seconds. If Anki is already open, visit `http://127.0.0.1:8765` in your browser. If that page doesn't load, AnkiConnect isn't running: install it (step 2) and restart Anki. |
+| Anki has another profile open | Choose File, Switch Profile and open `Reflex Test`. |
+| AnkiConnect needs an update | Choose Tools, Add-ons, Check for Updates, then restart Anki. |
+| Anki didn't let Reflex in | AnkiConnect has an API key. Run `set REFLEX_ANKI_KEY=your-key` before `npm run dev`. |
+
+Known limits: cards that ask you to type show only the answer, custom fonts stored in a deck are not loaded, and syncing is not built yet.
+
 ## Try it without a mouse
 
 The keys stand in for the Bluetooth remote.
@@ -43,6 +69,7 @@ The keys stand in for the Bluetooth remote.
 |---|---|---|
 | Space or Enter | Show answer, then Good | Select |
 | Left / Down / Right | Again / Hard / Easy | Move |
+| Up | Scroll a long card | Move |
 | Backspace | Undo | Go back |
 | Hold Space | Pause | Settings, from a main screen |
 | H or Esc | Home | Home |

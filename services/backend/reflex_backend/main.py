@@ -1,17 +1,24 @@
 import json
+import mimetypes
 import os
 from datetime import date
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlsplit
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from .anki import AnkiProvider, MockAnki
+from .anki_connect import AnkiConnect, AnkiError
+from .anki_review import AnkiReview
 from .db import Database
 
 REPO = Path(__file__).resolve().parents[3]
+LOCAL_HOSTS = ["127.0.0.1", "localhost"]
+Rating = Literal["again", "hard", "good", "easy"]
 
 
 class Settings(BaseModel):
@@ -19,29 +26,73 @@ class Settings(BaseModel):
     ambientAfterSeconds: int = Field(120, ge=15, le=3600)
     sleepAfterMinutes: int = Field(10, ge=1, le=240)
     use24Hour: bool = False
+    cards: Literal["sample", "anki"] = "sample"
+    cardColors: Literal["mirror", "deck"] = "mirror"
+    cardZoom: float = Field(2.2, ge=1, le=4)
 
 
 class Review(BaseModel):
     # The client creates the id, so a retried request cannot count twice.
     id: str = Field(min_length=8, max_length=64)
     cardId: str = Field(max_length=64)
-    rating: Literal["again", "hard", "good", "easy"]
+    rating: Rating
+
+
+class StartReview(BaseModel):
+    deck: str = Field(pattern=r"^\d+$")
+    limit: int | None = Field(None, ge=1, le=1000)
+
+
+class CardOnScreen(BaseModel):
+    cardId: str = Field(pattern=r"^\d+$")
+
+
+class RateCard(CardOnScreen):
+    # The interface makes the id, so a repeated request cannot rate twice.
+    id: str = Field(min_length=8, max_length=64)
+    rating: Rating
 
 
 def create_app(
     db_path: Path | None = None,
     content_dir: Path = REPO / "content",
     web_dir: Path = REPO / "apps" / "mirror" / "dist",
-    anki: AnkiProvider | None = None,
+    anki: AnkiReview | None = None,
 ) -> FastAPI:
     app = FastAPI(title="Reflex")
     db = Database(db_path or Path(os.environ.get("REFLEX_DB", REPO / "data" / "reflex.db")))
-    anki = anki or MockAnki(content_dir)
+    anki = anki or AnkiReview(
+        AnkiConnect(key=os.environ.get("REFLEX_ANKI_KEY")),
+        profile=os.environ.get("REFLEX_ANKI_PROFILE", "Reflex Test"),
+    )
+    sample = json.loads((content_dir / "mock" / "cards.json").read_text(encoding="utf-8"))
     today = json.loads((content_dir / "mock" / "today.json").read_text(encoding="utf-8"))
+
+    # Other websites open in the same browser must not be able to rate cards.
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=LOCAL_HOSTS)
+
+    @app.middleware("http")
+    async def only_local_pages(request: Request, call_next):
+        origin = request.headers.get("origin")
+        if origin and request.method != "GET" and urlsplit(origin).hostname not in LOCAL_HOSTS:
+            return JSONResponse({"error": "forbidden"}, status_code=403)
+        return await call_next(request)
+
+    @app.exception_handler(AnkiError)
+    def anki_failed(_: Request, error: AnkiError) -> JSONResponse:
+        status = {"conflict": 409, "invalidState": 409, "noSession": 409, "notFound": 404}
+        return JSONResponse(
+            {"error": error.kind, "message": str(error)}, status_code=status.get(error.kind, 503)
+        )
+
+    def settings() -> Settings:
+        with db.connect() as conn:
+            row = conn.execute("SELECT json FROM settings WHERE id = 1").fetchone()
+        return Settings.model_validate_json(row[0]) if row else Settings()
 
     @app.get("/api/health")
     def health() -> dict:
-        return {"status": "ok", "anki": "mock"}
+        return {"status": "ok"}
 
     @app.get("/api/weather")
     def weather() -> dict:
@@ -51,12 +102,67 @@ def create_app(
     def calendar() -> dict:
         return today["calendar"]
 
-    @app.get("/api/anki")
-    def anki_queue() -> dict:
-        return {"decks": anki.decks(), "cards": anki.due_cards()}
+    @app.get("/api/sample")
+    def sample_cards() -> dict:
+        return sample
+
+    @app.get("/api/anki/status")
+    def anki_status() -> dict:
+        return anki.status()
+
+    @app.get("/api/anki/decks")
+    def anki_decks() -> list[dict]:
+        return anki.decks()
+
+    @app.post("/api/anki/review")
+    def start_review(body: StartReview) -> dict:
+        return anki.start(body.deck, body.limit)
+
+    @app.get("/api/anki/review")
+    def current_review() -> dict | None:
+        return anki.current()
+
+    @app.delete("/api/anki/review", status_code=204)
+    def end_review() -> None:
+        anki.end()
+
+    @app.post("/api/anki/review/reveal")
+    def reveal(body: CardOnScreen) -> dict:
+        return anki.reveal(body.cardId)
+
+    @app.post("/api/anki/review/answer")
+    def answer(body: RateCard) -> dict:
+        return anki.answer(body.id, body.cardId, body.rating)
+
+    @app.post("/api/anki/review/undo")
+    def undo() -> dict:
+        return anki.undo()
+
+    @app.post("/api/anki/review/timer", status_code=204)
+    def restart_timer() -> None:
+        anki.restart_timer()
+
+    @app.post("/api/anki/review/audio", status_code=204)
+    def play_audio() -> None:
+        anki.play_audio()
+
+    @app.get("/api/anki/media/{filename}")
+    def media(filename: str) -> Response:
+        return Response(
+            anki.media(filename),
+            media_type=mimetypes.guess_type(filename)[0] or "application/octet-stream",
+            # Media comes from shared decks, so it must never run as a page of ours.
+            headers={
+                "Content-Security-Policy": "sandbox; default-src 'none'; style-src 'unsafe-inline'",
+                "X-Content-Type-Options": "nosniff",
+                "Cache-Control": "private, max-age=300",
+            },
+        )
 
     @app.get("/api/progress")
     def progress() -> dict:
+        if settings().cards == "anki":
+            return anki.progress()
         with db.connect() as conn:
             (count,) = conn.execute(
                 "SELECT COUNT(*) FROM reviews WHERE day = ? AND rating != 'again'",
@@ -83,19 +189,17 @@ def create_app(
 
     @app.get("/api/settings")
     def get_settings() -> Settings:
-        with db.connect() as conn:
-            row = conn.execute("SELECT json FROM settings WHERE id = 1").fetchone()
-        return Settings.model_validate_json(row[0]) if row else Settings()
+        return settings()
 
     @app.put("/api/settings")
-    def put_settings(settings: Settings) -> Settings:
+    def put_settings(new: Settings) -> Settings:
         with db.connect() as conn:
             conn.execute(
                 "INSERT INTO settings (id, json) VALUES (1, ?) "
                 "ON CONFLICT (id) DO UPDATE SET json = excluded.json",
-                (settings.model_dump_json(),),
+                (new.model_dump_json(),),
             )
-        return settings
+        return new
 
     # After `npm run build`, the backend serves the whole app from one address.
     if web_dir.is_dir():
