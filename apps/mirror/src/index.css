@@ -1,0 +1,51 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/figtree';
+
+@theme {
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --color-ink: #000000;
+  --color-paper: #f5f5f7;
+  --color-muted: #a1a1aa;
+  --color-mint: #75d6c2;
+  --color-lavender: #b7a7ee;
+  --color-gold: #e8c77c;
+  --color-coral: #f08c73;
+  /* Translucent white reads as frosted glass over a real reflection. */
+  --color-glass: rgb(255 255 255 / 0.09);
+  --color-edge: rgb(255 255 255 / 0.14);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    background: #000;
+    color: var(--color-paper);
+  }
+  body {
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  button {
+    cursor: pointer;
+    user-select: none;
+  }
+  button:disabled {
+    cursor: default;
+  }
+  /* Show where the remote is only while keys are in use. */
+  button:focus {
+    outline: none;
+  }
+  [data-remote] button:focus,
+  [data-developer-panel] button:focus-visible {
+    outline: 6px solid var(--color-paper);
+    outline-offset: 6px;
+  }
+}
+
+[data-developer-panel] button:focus-visible {
+  outline-width: 2px;
+  outline-offset: 2px;
+}

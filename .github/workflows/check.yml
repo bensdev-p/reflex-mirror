@@ -1,0 +1,39 @@
+name: Check
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: npm ci
+      - run: npm test
+      - run: npm run test:backend
+      - run: npm run build
+      - name: Start the app the way the README says
+        run: |
+          npm run dev > dev.log 2>&1 &
+          for _ in $(seq 60); do
+            curl -sf http://127.0.0.1:5173/api/health && curl -sf http://127.0.0.1:5173/ > /dev/null && exit 0
+            sleep 2
+          done
+          cat dev.log
+          exit 1

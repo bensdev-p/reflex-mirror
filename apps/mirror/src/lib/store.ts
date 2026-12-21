@@ -1,0 +1,136 @@
+import { create } from 'zustand'
+import {
+  api,
+  defaultSettings,
+  sample,
+  type AnkiQueue,
+  type CalendarEvent,
+  type Progress,
+  type Settings,
+  type Weather,
+} from './api'
+import * as session from './session'
+import type { Card, Rating, Session } from './session'
+
+export type Fault = 'weather' | 'anki' | 'patient'
+
+interface State {
+  route: string
+  /** False when the backend is unreachable and the built-in sample data is in use. */
+  backendOnline: boolean
+  /** Each service is null when it failed, so one failure never hides the others. */
+  weather: Weather | null
+  calendar: CalendarEvent | null
+  anki: AnkiQueue | null
+  progress: Progress
+  settings: Settings
+  session: Session | null
+  /** Question ids asked at the current practice station. */
+  asked: string[]
+  /** Failures switched on from the developer panel. */
+  faults: Record<Fault, boolean>
+  roomPreview: boolean
+}
+
+const readRoute = () => window.location.hash.replace(/^#\/?/, '') || 'ambient'
+
+export const useStore = create<State>(() => ({
+  route: readRoute(),
+  backendOnline: false,
+  ...sample,
+  settings: defaultSettings,
+  session: null,
+  asked: [],
+  faults: { weather: false, anki: false, patient: false },
+  roomPreview: true,
+}))
+
+const { getState: get, setState: set } = useStore
+
+window.addEventListener('hashchange', () => set({ route: readRoute() }))
+
+export const navigate = (route: string) => {
+  window.location.hash = `/${route}`
+}
+
+/** Loads every service on its own. If the backend is missing, sample data stays in place. */
+export async function loadServices() {
+  try {
+    await api.health()
+  } catch {
+    set({ backendOnline: false })
+    return
+  }
+  const [weather, calendar, anki, progress, settings] = await Promise.allSettled([
+    api.weather(),
+    api.calendar(),
+    api.anki(),
+    api.progress(),
+    api.settings(),
+  ])
+  const value = <T,>(result: PromiseSettledResult<T>) =>
+    result.status === 'fulfilled' ? result.value : null
+  set({
+    backendOnline: true,
+    weather: value(weather),
+    calendar: value(calendar),
+    anki: value(anki),
+    progress: value(progress) ?? get().progress,
+    settings: value(settings) ?? get().settings,
+  })
+}
+
+export function saveSettings(change: Partial<Settings>) {
+  const settings = { ...get().settings, ...change }
+  set({ settings })
+  if (get().backendOnline) api.saveSettings(settings).catch(reportFailure)
+}
+
+const reportFailure = (error: unknown) => console.error('Could not save to the backend', error)
+
+const addToProgress = (amount: number) =>
+  set(({ progress }) => ({ progress: { ...progress, completed: progress.completed + amount } }))
+
+export function beginReview(
+  label: string,
+  cards: Card[],
+  options?: { limit?: number; limitMs?: number },
+) {
+  set({ session: session.startSession(label, cards, Date.now(), options) })
+  navigate('review/session')
+}
+
+export function updateSession(change: (s: Session) => Session) {
+  const current = get().session
+  if (current) set({ session: change(current) })
+}
+
+export function rateCard(rating: Rating) {
+  const current = get().session
+  if (!current) return
+  const next = session.rate(current, rating, Date.now(), crypto.randomUUID())
+  if (next === current) return
+  set({ session: next })
+  if (rating !== 'again') addToProgress(1)
+  const entry = next.log.at(-1)
+  if (entry && get().backendOnline) api.addReview(entry).catch(reportFailure)
+  if (session.isFinished(next)) navigate('review/complete')
+}
+
+export function undoRating() {
+  const current = get().session
+  if (!current) return
+  const { session: next, removed } = session.undo(current, Date.now())
+  if (!removed) return
+  set({ session: next })
+  if (removed.rating !== 'again') addToProgress(-1)
+  if (get().backendOnline) api.undoReview(removed.id).catch(reportFailure)
+}
+
+export const askQuestion = (id: string) =>
+  set(({ asked }) => ({ asked: asked.includes(id) ? asked : [...asked, id] }))
+
+export function enterRoom() {
+  set({ asked: [] })
+  navigate('practice/room')
+}

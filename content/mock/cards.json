@@ -1,0 +1,36 @@
+{
+  "decks": [
+    { "id": "neuro", "name": "Neuroanatomy" },
+    { "id": "cardio", "name": "Cardiology" },
+    { "id": "pharm", "name": "Pharmacology" },
+    { "id": "msk", "name": "Musculoskeletal" },
+    { "id": "micro", "name": "Microbiology" }
+  ],
+  "cards": [
+    { "id": "n1", "deck": "neuro", "front": "Which cranial nerve innervates the lateral rectus muscle?", "back": "Abducens nerve", "highlight": "CN VI", "extra": "LR6 · SO4 · All others III" },
+    { "id": "c1", "deck": "cardio", "front": "Where is the murmur of aortic stenosis heard best?", "back": "Right upper sternal border", "extra": "Systolic crescendo-decrescendo, radiates to the carotids" },
+    { "id": "p1", "deck": "pharm", "front": "What is the antidote for heparin?", "back": "Protamine sulfate", "extra": "Positively charged, binds negatively charged heparin" },
+    { "id": "m1", "deck": "msk", "front": "Which rotator cuff muscle initiates arm abduction?", "back": "Supraspinatus", "extra": "Suprascapular nerve, C5–C6" },
+    { "id": "b1", "deck": "micro", "front": "Which organism causes Lyme disease?", "back": "Borrelia burgdorferi", "extra": "Carried by the Ixodes tick" },
+    { "id": "n2", "deck": "neuro", "front": "A lesion of Broca area causes which type of aphasia?", "back": "Expressive aphasia", "extra": "Nonfluent speech, comprehension intact" },
+    { "id": "c2", "deck": "cardio", "front": "Which electrolyte disturbance causes peaked T waves?", "back": "Hyperkalemia", "extra": "Give IV calcium to stabilize the myocardium" },
+    { "id": "p2", "deck": "pharm", "front": "Which drug class commonly causes a dry cough?", "back": "ACE inhibitors", "extra": "From increased bradykinin. Switch to an ARB" },
+    { "id": "m2", "deck": "msk", "front": "Which nerve is injured in wrist drop?", "back": "Radial nerve", "extra": "Classic with a midshaft humerus fracture" },
+    { "id": "b2", "deck": "micro", "front": "What is the most common cause of uncomplicated UTI?", "back": "Escherichia coli", "extra": "Gram-negative rod, ferments lactose" },
+    { "id": "n3", "deck": "neuro", "front": "Which nerve carries sensation from the face?", "back": "Trigeminal nerve", "highlight": "CN V", "extra": "V1 ophthalmic · V2 maxillary · V3 mandibular" },
+    { "id": "c3", "deck": "cardio", "front": "Which artery most often supplies the AV node?", "back": "Right coronary artery", "extra": "Usually through the posterior descending artery" },
+    { "id": "p3", "deck": "pharm", "front": "What is the antidote for acetaminophen overdose?", "back": "N-acetylcysteine", "extra": "Replenishes glutathione" },
+    { "id": "m3", "deck": "msk", "front": "The anterior drawer test of the knee checks which ligament?", "back": "Anterior cruciate ligament", "highlight": "ACL", "extra": "The Lachman test is more sensitive" },
+    { "id": "b3", "deck": "micro", "front": "Which bacterium grows on Löwenstein-Jensen agar?", "back": "Mycobacterium tuberculosis", "extra": "Acid-fast, slow growing" },
+    { "id": "n4", "deck": "neuro", "front": "Loss of dopaminergic neurons in which region causes Parkinson disease?", "back": "Substantia nigra", "extra": "Pars compacta" },
+    { "id": "c4", "deck": "cardio", "front": "Which heart sound is associated with a stiff left ventricle?", "back": "Fourth heart sound", "highlight": "S4", "extra": "Late diastole, from atrial contraction" },
+    { "id": "p4", "deck": "pharm", "front": "Which vitamin reverses the effect of warfarin?", "back": "Vitamin K", "extra": "Add prothrombin complex for serious bleeding" },
+    { "id": "m4", "deck": "msk", "front": "Which nerve is compressed in carpal tunnel syndrome?", "back": "Median nerve", "extra": "Numbness of the thumb, index and middle fingers" },
+    { "id": "b4", "deck": "micro", "front": "Which toxin causes the spasms of tetanus?", "back": "Tetanospasmin", "extra": "Blocks release of GABA and glycine" },
+    { "id": "n5", "deck": "neuro", "front": "Which spinal tract carries pain and temperature?", "back": "Spinothalamic tract", "extra": "Crosses in the spinal cord near its level of entry" },
+    { "id": "c5", "deck": "cardio", "front": "Pulsus paradoxus is a classic sign of which emergency?", "back": "Cardiac tamponade", "extra": "Systolic pressure falls more than 10 mmHg on inspiration" },
+    { "id": "p5", "deck": "pharm", "front": "What is the mechanism of loop diuretics?", "back": "Block the Na-K-2Cl cotransporter", "extra": "Thick ascending limb. Loops lose calcium" },
+    { "id": "m5", "deck": "msk", "front": "Which bone is most commonly fractured in a fall on an outstretched hand with snuffbox tenderness?", "back": "Scaphoid", "extra": "Risk of avascular necrosis of the proximal pole" },
+    { "id": "b5", "deck": "micro", "front": "Which organism causes pseudomembranous colitis?", "back": "Clostridioides difficile", "extra": "Often follows antibiotic use" }
+  ]
+}

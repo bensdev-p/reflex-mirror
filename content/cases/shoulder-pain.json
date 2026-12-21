@@ -1,0 +1,24 @@
+{
+  "id": "shoulder-pain",
+  "title": "Shoulder pain",
+  "type": "Focused MSK exam",
+  "minutes": 12,
+  "instructions": "Take a focused history and examine the right shoulder.",
+  "opening": "Hi. My shoulder has been bothering me.",
+  "questions": [
+    { "id": "introduce", "ask": "Introduce yourself", "reply": "Nice to meet you. I'm Marcus.", "pose": "sit", "mood": "neutral" },
+    { "id": "onset", "ask": "When did it start?", "reply": "About three weeks ago, after I painted a ceiling.", "pose": "sit", "mood": "neutral" },
+    { "id": "worse", "ask": "What makes it worse?", "reply": "It hurts when I reach overhead.", "pose": "sit", "mood": "worried" },
+    { "id": "daily", "ask": "Trouble with daily tasks?", "reply": "Yes. I can't sleep on that side, and putting on a shirt is rough.", "pose": "sit", "mood": "worried" },
+    { "id": "numbness", "ask": "Numbness or weakness?", "reply": "No numbness. It's just sore when I lift it.", "pose": "sit", "mood": "neutral" },
+    { "id": "compare", "ask": "Raise both arms for me", "reply": "Ah. That's as far as the right one goes.", "pose": "raise", "mood": "pain" }
+  ],
+  "rubric": [
+    { "question": "introduce", "done": "Introduced yourself", "tip": "Start by saying who you are and what you will do." },
+    { "question": "onset", "done": "Asked about onset", "tip": "Ask when the pain began and what was happening." },
+    { "question": "worse", "done": "Asked what makes it worse", "tip": "Ask which movements bring the pain on." },
+    { "question": "daily", "done": "Asked about daily activities", "tip": "Ask how pain affects daily activities." },
+    { "question": "numbness", "done": "Screened for nerve symptoms", "tip": "Ask about numbness and weakness." },
+    { "question": "compare", "done": "Compared both sides", "tip": "Compare the painful side with the other side." }
+  ]
+}
