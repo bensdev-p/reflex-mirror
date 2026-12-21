@@ -1,15 +1,18 @@
 import { Minus, Plus } from 'lucide-react'
 import { MainButton, Screen, Title } from '../components/ui'
-import { navigate, saveSettings, useStore } from '../lib/store'
+import { loadProgress, navigate, saveSettings, useStore } from '../lib/store'
 
 const steps = {
   goal: [25, 50, 75, 100, 125, 150, 200, 250, 300],
   ambientAfterSeconds: [30, 60, 120, 300, 600],
   sleepAfterMinutes: [5, 10, 15, 30, 60],
+  cardZoom: [1.4, 1.6, 1.8, 2, 2.2, 2.4, 2.6, 2.8, 3.2],
 }
 
 export function Settings() {
   const settings = useStore((s) => s.settings)
+  const online = useStore((s) => s.backendOnline)
+  const live = settings.cards === 'anki'
   const seconds = settings.ambientAfterSeconds
 
   const row = (key: keyof typeof steps, label: string, value: string) => {
@@ -37,28 +40,55 @@ export function Settings() {
   return (
     <Screen>
       <Title>Settings</Title>
-      <div className="mt-20 flex flex-col gap-16">
+      <div className="mt-14 flex flex-col gap-9">
         {row('goal', 'Morning goal', `${settings.goal} cards`)}
         {row('ambientAfterSeconds', 'Quiet screen after', seconds < 60 ? `${seconds} seconds` : `${seconds / 60} min`)}
         {row('sleepAfterMinutes', 'Screen off after', `${settings.sleepAfterMinutes} min`)}
-        <div className="flex items-center justify-between">
-          <p className="text-[48px] font-medium">24-hour clock</p>
-          <button
-            role="switch"
-            aria-checked={settings.use24Hour}
-            aria-label="24-hour clock"
-            onClick={() => saveSettings({ use24Hour: !settings.use24Hour })}
-            className={`h-24 w-44 rounded-full p-3 transition-colors ${settings.use24Hour ? 'bg-mint' : 'bg-white/20'}`}
-          >
-            <span className={`block size-18 rounded-full bg-paper transition-transform ${settings.use24Hour ? 'translate-x-20' : ''}`} />
-          </button>
-        </div>
+        <Switch label="24-hour clock" on={settings.use24Hour} onChange={(use24Hour) => saveSettings({ use24Hour })} />
+        <Switch
+          label="Use my Anki cards"
+          detail={online ? undefined : 'Needs the backend running'}
+          disabled={!online}
+          on={live}
+          onChange={(on) => void saveSettings({ cards: on ? 'anki' : 'sample' }).then(loadProgress)}
+        />
+        {live && (
+          <>
+            {row('cardZoom', 'Card text size', `${Math.round(settings.cardZoom * 100)}%`)}
+            <Switch
+              label="Mirror colors on cards"
+              on={settings.cardColors === 'mirror'}
+              onChange={(on) => saveSettings({ cardColors: on ? 'mirror' : 'deck' })}
+            />
+          </>
+        )}
       </div>
       <div className="flex-1" />
       <MainButton className="mb-24" onClick={() => navigate('home')}>
         Done
       </MainButton>
     </Screen>
+  )
+}
+
+function Switch(props: { label: string; detail?: string; on: boolean; disabled?: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <div className="flex min-h-28 items-center justify-between">
+      <p>
+        <span className="block text-[48px] font-medium">{props.label}</span>
+        {props.detail && <span className="mt-2 block text-[40px] font-light text-muted">{props.detail}</span>}
+      </p>
+      <button
+        role="switch"
+        aria-checked={props.on}
+        aria-label={props.label}
+        disabled={props.disabled}
+        onClick={() => props.onChange(!props.on)}
+        className={`h-24 w-44 shrink-0 rounded-full p-3 transition-colors disabled:opacity-35 ${props.on ? 'bg-mint' : 'bg-white/20'}`}
+      >
+        <span className={`block size-18 rounded-full bg-paper transition-transform ${props.on ? 'translate-x-20' : ''}`} />
+      </button>
+    </div>
   )
 }
 

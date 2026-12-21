@@ -15,8 +15,15 @@ export interface ReviewEntry {
   rating: Rating
 }
 
-/** One review session. Every function here returns a new session and never changes its input. */
-export interface Session {
+/** Counts study time and skips pauses. */
+export interface Clock {
+  studiedMs: number
+  /** When the running stretch started. Null while paused. */
+  runningSince: number | null
+}
+
+/** One sample review session. Every function here returns a new session and never changes its input. */
+export interface Session extends Clock {
   label: string
   total: number
   queue: Card[]
@@ -27,9 +34,6 @@ export interface Session {
   previous: Session | null
   /** Timed sessions end after the current card once this many ms have been studied. */
   limitMs: number | null
-  studiedMs: number
-  /** When the running stretch started. Null while paused. */
-  runningSince: number | null
 }
 
 /** How many cards later an "Again" card returns. */
@@ -56,22 +60,22 @@ export function startSession(
   }
 }
 
-export const studied = (s: Session, now: number) =>
+export const studied = (s: Clock, now: number) =>
   s.studiedMs + (s.runningSince === null ? 0 : now - s.runningSince)
 
-export const isPaused = (s: Session) => s.runningSince === null
+export const isPaused = (s: Clock) => s.runningSince === null
 
 export const isFinished = (s: Session) => s.queue.length === 0
 
 export const reveal = (s: Session): Session => ({ ...s, revealed: true })
 
-export const pause = (s: Session, now: number): Session => ({
+export const pause = <T extends Clock>(s: T, now: number): T => ({
   ...s,
   studiedMs: studied(s, now),
   runningSince: null,
 })
 
-export const resume = (s: Session, now: number): Session =>
+export const resume = <T extends Clock>(s: T, now: number): T =>
   s.runningSince === null ? { ...s, runningSince: now } : s
 
 export function rate(s: Session, rating: Rating, now: number, id: string): Session {

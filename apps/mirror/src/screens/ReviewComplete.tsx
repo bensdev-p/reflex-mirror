@@ -1,13 +1,12 @@
 import { Check, Clock, Copy } from 'lucide-react'
 import { MainButton, Screen } from '../components/ui'
 import { formatDuration } from '../lib/clock'
-import { studied } from '../lib/session'
 import { navigate, useStore } from '../lib/store'
 
 export function ReviewComplete() {
-  const { session, progress } = useStore()
+  const { summary, progress } = useStore()
   const counts = [...progress.previousDays, progress.completed]
-  const most = Math.max(...counts)
+  const most = Math.max(...counts, 1)
   const days = counts.map((count, i) => {
     const date = new Date()
     date.setDate(date.getDate() - (counts.length - 1 - i))
@@ -25,15 +24,15 @@ export function ReviewComplete() {
           <br />
           complete
         </h1>
-        {session && (
+        {summary && (
           <div className="mt-16 flex items-center divide-x-2 divide-edge text-[44px] font-light">
             <p className="flex items-center gap-5 pr-10">
               <Copy size={52} className="text-mint" strokeWidth={1.6} />
-              {session.done} cards
+              {summary.cards} {summary.cards === 1 ? 'card' : 'cards'}
             </p>
             <p className="flex items-center gap-5 pl-10">
               <Clock size={52} className="text-mint" strokeWidth={1.6} />
-              {formatDuration(studied(session, Date.now()))}
+              {formatDuration(summary.ms)}
             </p>
           </div>
         )}

@@ -2,17 +2,19 @@ import { CloudSun, Gamepad2, Layers, Play } from 'lucide-react'
 import { motion } from 'motion/react'
 import { MainButton, Screen } from '../components/ui'
 import { formatDate, formatTime, useNow } from '../lib/clock'
-import { isFinished } from '../lib/session'
-import { beginReview, navigate, useStore } from '../lib/store'
+import { useDecks, type DeckChoice } from '../lib/decks'
+import { navigate, useStore } from '../lib/store'
 
 export const MORNING_LIMIT = 25
 
+/** A smaller deck has no limit, because Anki may bring some of its cards back. */
+export const morning = (deck: DeckChoice) => (deck.due < MORNING_LIMIT ? {} : { limit: MORNING_LIMIT })
+
 export function Home() {
   const now = useNow()
-  const { settings, calendar, progress, session } = useStore()
+  const { settings, calendar, progress } = useStore()
   const weather = useStore((s) => (s.faults.weather ? null : s.weather))
-  const anki = useStore((s) => (s.faults.anki ? null : s.anki))
-  const unfinished = session && !isFinished(session)
+  const { problem, first, unfinished, begin } = useDecks()
 
   return (
     <Screen>
@@ -32,24 +34,20 @@ export function Home() {
       </div>
 
       <div className="flex flex-1 items-center justify-center">
-        {anki ? (
-          <GoalRing completed={progress.completed} goal={settings.goal} />
-        ) : (
+        {problem ? (
           <div className="text-center">
-            <p className="text-6xl font-semibold">Anki isn't connected</p>
-            <p className="mt-6 text-4xl font-light text-muted">Everything else still works.</p>
+            <p className="text-6xl font-semibold text-balance">{problem.title}</p>
+            <p className="mt-6 text-4xl leading-snug font-light text-balance text-muted">{problem.detail}</p>
           </div>
+        ) : (
+          <GoalRing completed={progress.completed} goal={settings.goal} />
         )}
       </div>
 
-      {anki && (
-        <MainButton
-          onClick={() =>
-            unfinished ? navigate('review/session') : beginReview('Anki', anki.cards, { limit: MORNING_LIMIT })
-          }
-        >
+      {!problem && first && (
+        <MainButton onClick={() => (unfinished ? navigate('review/session') : begin(first, morning(first)))}>
           <Play size={52} fill="currentColor" />
-          {unfinished ? `Resume, ${session.done} of ${session.total}` : 'Review Anki'}
+          {unfinished ? `Resume, ${unfinished.done}${unfinished.total ? ` of ${unfinished.total}` : ' done'}` : 'Review Anki'}
         </MainButton>
       )}
 

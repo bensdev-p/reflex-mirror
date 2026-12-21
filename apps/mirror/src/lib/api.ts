@@ -1,6 +1,6 @@
 import cardsFile from '@content/mock/cards.json'
 import todayFile from '@content/mock/today.json'
-import type { Card, ReviewEntry } from './session'
+import type { Card, Rating, ReviewEntry } from './session'
 
 export interface Weather {
   temperature: number
@@ -12,7 +12,8 @@ export interface CalendarEvent {
   time: string
   location: string
 }
-export interface AnkiQueue {
+/** The built-in cards, used until Anki is switched on. */
+export interface SampleCards {
   decks: { id: string; name: string }[]
   cards: Card[]
 }
@@ -25,6 +26,35 @@ export interface Settings {
   ambientAfterSeconds: number
   sleepAfterMinutes: number
   use24Hour: boolean
+  cards: 'sample' | 'anki'
+  cardColors: 'mirror' | 'deck'
+  cardZoom: number
+}
+
+export interface AnkiStatus {
+  state: string
+  message: string
+  profile: string
+}
+export interface AnkiDeck {
+  id: string
+  name: string
+  due: number
+}
+/** The card Anki is showing. Its HTML comes from shared decks, so only `CardFrame` may render it. */
+export interface AnkiCard {
+  id: string
+  deck: string
+  template: number
+  revealed: boolean
+  html: string
+  ratings: { rating: Rating; interval: string }[]
+}
+export interface AnkiReview {
+  deck: string
+  limit: number | null
+  reviewed: number
+  card: AnkiCard | null
 }
 
 export const defaultSettings: Settings = {
@@ -32,26 +62,47 @@ export const defaultSettings: Settings = {
   ambientAfterSeconds: 120,
   sleepAfterMinutes: 10,
   use24Hour: false,
+  cards: 'sample',
+  cardColors: 'mirror',
+  cardZoom: 2.2,
 }
 
 /** Built-in sample data, so the interface can be developed without the backend. */
 export const sample = {
   weather: todayFile.weather as Weather,
   calendar: todayFile.calendar as CalendarEvent,
-  anki: cardsFile as AnkiQueue,
+  cards: cardsFile as SampleCards,
   progress: {
     completed: todayFile.progress.completedBefore,
     previousDays: todayFile.progress.previousDays,
   } as Progress,
 }
 
+/** `kind` comes from the backend, or is `backend` when the backend itself didn't answer. */
+export class ApiError extends Error {
+  constructor(
+    readonly kind: string,
+    message: string,
+  ) {
+    super(message)
+  }
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`/api/${path}`, {
-    ...init,
-    headers: { 'Content-Type': 'application/json' },
-    signal: AbortSignal.timeout(4000),
-  })
-  if (!response.ok) throw new Error(`${path} failed with ${response.status}`)
+  let response: Response
+  try {
+    response = await fetch(`/api/${path}`, {
+      ...init,
+      headers: { 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(12_000),
+    })
+  } catch {
+    throw new ApiError('backend', "Reflex's backend isn't answering.")
+  }
+  if (!response.ok) {
+    const problem = await response.json().catch(() => null)
+    throw new ApiError(problem?.error ?? 'backend', problem?.message ?? `${path} failed with ${response.status}`)
+  }
   return (response.status === 204 ? undefined : await response.json()) as T
 }
 
@@ -59,7 +110,7 @@ export const api = {
   health: () => request<{ status: string }>('health'),
   weather: () => request<Weather>('weather'),
   calendar: () => request<CalendarEvent>('calendar'),
-  anki: () => request<AnkiQueue>('anki'),
+  sampleCards: () => request<SampleCards>('sample'),
   progress: () => request<Progress>('progress'),
   settings: () => request<Settings>('settings'),
   saveSettings: (settings: Settings) =>
@@ -67,4 +118,20 @@ export const api = {
   addReview: (review: ReviewEntry) =>
     request<void>('reviews', { method: 'POST', body: JSON.stringify(review) }),
   undoReview: (id: string) => request<void>(`reviews/${id}`, { method: 'DELETE' }),
+}
+
+const post = <T,>(path: string, body?: object) =>
+  request<T>(path, { method: 'POST', body: JSON.stringify(body ?? {}) })
+
+export const ankiApi = {
+  status: () => request<AnkiStatus>('anki/status'),
+  decks: () => request<AnkiDeck[]>('anki/decks'),
+  start: (deck: string, limit: number | null) => post<AnkiReview>('anki/review', { deck, limit }),
+  current: () => request<AnkiReview | null>('anki/review'),
+  end: () => request<void>('anki/review', { method: 'DELETE' }),
+  reveal: (cardId: string) => post<AnkiReview>('anki/review/reveal', { cardId }),
+  answer: (body: { id: string; cardId: string; rating: Rating }) => post<AnkiReview>('anki/review/answer', body),
+  undo: () => post<AnkiReview>('anki/review/undo'),
+  restartTimer: () => post<void>('anki/review/timer'),
+  playAudio: () => post<void>('anki/review/audio'),
 }
