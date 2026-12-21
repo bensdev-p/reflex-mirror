@@ -110,6 +110,10 @@ def create_app(
     def anki_status() -> dict:
         return anki.status()
 
+    @app.get("/api/anki/safety")
+    def anki_safety() -> dict:
+        return anki.safety()
+
     @app.get("/api/anki/decks")
     def anki_decks() -> list[dict]:
         return anki.decks()
@@ -122,9 +126,13 @@ def create_app(
     def current_review() -> dict | None:
         return anki.current()
 
-    @app.delete("/api/anki/review", status_code=204)
-    def end_review() -> None:
-        anki.end()
+    @app.delete("/api/anki/review")
+    def end_review() -> dict:
+        return anki.end()
+
+    @app.post("/api/anki/review/away")
+    def step_away() -> dict | None:
+        return anki.step_away()
 
     @app.post("/api/anki/review/reveal")
     def reveal(body: CardOnScreen) -> dict:

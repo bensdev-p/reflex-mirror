@@ -1,10 +1,19 @@
 import { Check, Clock, Copy } from 'lucide-react'
 import { MainButton, Screen } from '../components/ui'
+import { useAnki } from '../lib/ankiReview'
 import { formatDuration } from '../lib/clock'
 import { navigate, useStore } from '../lib/store'
 
+const syncResult = {
+  off: '',
+  synced: 'Synced with AnkiWeb',
+  failed: "Couldn't sync. Your reviews are saved and will sync later.",
+  choice: "Anki has a question about syncing. Answer it in Anki's window.",
+}
+
 export function ReviewComplete() {
   const { summary, progress } = useStore()
+  const sync = useAnki((s) => s.sync)
   const counts = [...progress.previousDays, progress.completed]
   const most = Math.max(...counts, 1)
   const days = counts.map((count, i) => {
@@ -36,7 +45,10 @@ export function ReviewComplete() {
             </p>
           </div>
         )}
-        <ol className="mt-20 flex h-80 w-full items-end justify-between px-10" aria-label="Cards reviewed in the last seven days">
+        <p role="status" className="mt-8 h-12 text-[36px] leading-[48px] font-light text-muted">
+          {sync && syncResult[sync.state]}
+        </p>
+        <ol className="mt-12 flex h-80 w-full items-end justify-between px-10" aria-label="Cards reviewed in the last seven days">
           {days.map(({ count, name }, i) => {
             const today = i === days.length - 1
             return (

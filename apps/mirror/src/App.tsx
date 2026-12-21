@@ -6,6 +6,7 @@ import { MainNav } from './components/MainNav'
 import { Stage } from './components/Stage'
 import { useIdle } from './lib/idle'
 import { dispatch, listenToKeyboard, moveFocus, useRemote } from './lib/remote'
+import { stepAway } from './lib/ankiReview'
 import { loadServices, navigate, useStore } from './lib/store'
 import { Ambient } from './screens/Ambient'
 import { DailyDifferential } from './screens/DailyDifferential'
@@ -59,6 +60,10 @@ export function App() {
     }, 15_000)
     return () => window.clearInterval(retry)
   }, [])
+
+  useEffect(() => {
+    if (route === 'ambient') stepAway()
+  }, [route])
 
   useEffect(() => {
     document.querySelector<HTMLElement>('[data-stage] [data-autofocus]')?.focus()

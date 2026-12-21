@@ -13,6 +13,8 @@ interface Decks {
   /** Set when cards can't be reviewed right now. */
   problem: { title: string; detail: string } | null
   loading: boolean
+  /** True while Anki syncs and gets the first card ready. */
+  starting: boolean
   decks: DeckChoice[]
   /** The deck to offer first. */
   first: DeckChoice | null
@@ -27,6 +29,12 @@ const problems: Record<string, { title: string; detail: string }> = {
   },
   noProfile: { title: 'Choose a profile in Anki', detail: 'Anki is open and waiting for you to pick one.' },
   outdated: { title: 'AnkiConnect needs an update', detail: 'In Anki, choose Tools, Add-ons, Check for Updates.' },
+  busy: { title: 'Anki is busy', detail: "If Anki's window is asking something, answer it there. The mirror goes on by itself." },
+  syncChoice: {
+    title: 'Choose which cards to keep',
+    detail: "This computer and AnkiWeb can't be combined. In Anki's window, Upload replaces the cards on AnkiWeb with the ones here. Download does the opposite.",
+  },
+  noBackup: { title: 'Back up Anki first', detail: 'In Anki, choose File, Create Backup. The mirror goes on by itself.' },
   refused: { title: "Anki didn't let Reflex in", detail: 'AnkiConnect has an API key set. The setup guide explains where it goes.' },
   backend: { title: "Reflex's backend stopped", detail: 'Start it again with npm run dev.' },
 }
@@ -47,7 +55,8 @@ export function useDecks(): Decks {
   const fault = useStore((s) => s.faults.anki)
   const cards = useStore((s) => s.cards)
   const session = useStore((s) => s.session)
-  const { status, decks, review } = useAnki()
+  const started = useStore((s) => s.started)
+  const { status, decks, review, starting } = useAnki()
 
   useEffect(() => {
     if (!live) return
@@ -56,11 +65,17 @@ export function useDecks(): Decks {
     return () => window.clearInterval(timer)
   }, [live])
 
+  // Until the settings are in, it isn't known whose cards to offer.
+  if (!started) {
+    return { problem: null, loading: true, starting: false, decks: [], first: null, unfinished: null, begin: () => undefined }
+  }
+
   if (live) {
     const state = fault ? 'offline' : status?.state
     return {
       problem: state && state !== 'ready' ? ankiProblem(state, status?.message ?? '', status?.profile) : null,
       loading: !state,
+      starting,
       decks,
       first: decks.find((deck) => deck.id === lastDeck()) ?? decks[0] ?? null,
       unfinished: review?.card ? { done: review.reviewed, total: review.limit } : null,
@@ -72,6 +87,7 @@ export function useDecks(): Decks {
     return {
       problem: { title: "The cards didn't load", detail: 'Everything else still works.' },
       loading: false,
+      starting: false,
       decks: [],
       first: null,
       unfinished: null,
@@ -83,6 +99,7 @@ export function useDecks(): Decks {
   return {
     problem: null,
     loading: false,
+    starting: false,
     decks: [all, ...cards.decks.map((deck) => ({ ...deck, due: inDeck(deck.id).length }))],
     first: all,
     unfinished: session && !isFinished(session) ? { done: session.done, total: session.total } : null,

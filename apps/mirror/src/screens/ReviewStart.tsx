@@ -8,7 +8,7 @@ import { MORNING_LIMIT, morning } from './Home'
 const MOST_DECKS = 7
 
 export function ReviewStart() {
-  const { problem, loading, decks, first, begin } = useDecks()
+  const { problem, loading, decks, first, starting, begin } = useDecks()
   const [picked, setPicked] = useState<string | null>(null)
 
   if (problem) {
@@ -54,15 +54,15 @@ export function ReviewStart() {
         })}
       </div>
       <div className="mt-auto mb-[300px]">
-        <MainButton onClick={() => begin(deck, morning(deck))}>
-          <Play size={52} fill="currentColor" />
-          {deck.due < MORNING_LIMIT ? `Review ${deck.due} cards` : `Morning ${MORNING_LIMIT}`}
+        <MainButton disabled={starting} onClick={() => begin(deck, morning(deck))}>
+          {!starting && <Play size={52} fill="currentColor" />}
+          {starting ? 'Getting your cards' : deck.due < MORNING_LIMIT ? `Review ${deck.due} cards` : `Morning ${MORNING_LIMIT}`}
         </MainButton>
         <div className="mt-6 grid grid-cols-2 gap-6">
-          <QuietButton disabled={deck.due <= 10} className="disabled:opacity-40" onClick={() => begin(deck, { limit: 10 })}>
+          <QuietButton disabled={starting || deck.due <= 10} className="disabled:opacity-40" onClick={() => begin(deck, { limit: 10 })}>
             Quick 10
           </QuietButton>
-          <QuietButton onClick={() => begin(deck, { limitMs: 5 * 60_000 })}>Five minutes</QuietButton>
+          <QuietButton disabled={starting} className="disabled:opacity-40" onClick={() => begin(deck, { limitMs: 5 * 60_000 })}>Five minutes</QuietButton>
         </div>
       </div>
     </Screen>

@@ -31,7 +31,12 @@ The browser shows the interface. A small FastAPI server on the same computer hol
 - **Cards are untrusted.** Templates run their own scripts, so `CardFrame` shows them in a sandboxed frame that cannot read Reflex or call its API. `card/runtime.js` supplies what templates expect from Anki, including image occlusion.
 - **Local pages only.** The backend rejects commands from other websites open in the same browser.
 
-Before pointing Reflex at a real collection, it still needs sync before and after a session, and a backup step.
+- **No backup, no review.** Anki makes the backups. AnkiConnect can't ask for one, so Reflex only looks at the files in the profile's `backups` folder. It refuses to start without one and warns when the newest is older than the last day of reviews.
+- **Sync around each session.** `_sync` runs before a session, at its end, and when the mirror goes quiet with one unfinished. A failed sync never blocks a review, and one that takes over 20 seconds is stopped. It leaves images and sounds to Anki's own background sync. A profile that isn't signed in skips all this.
+- **A person decides a full sync.** When Anki asks which copy replaces the other, Reflex shows the question and waits. No code path answers it.
+- **Synced ratings are final.** A sync clears Anki's undo history, so `ReviewSession.synced` marks how far back undo may go.
+
+Before pointing Reflex at a real collection, try a full AnKing deck and a sync with a throwaway AnkiWeb account.
 
 ## Sample review session
 

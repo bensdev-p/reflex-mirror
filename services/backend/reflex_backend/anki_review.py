@@ -6,17 +6,28 @@ the ratings back, and it never opens the collection file itself.
 Reflex only works in one named Anki profile. Every request starts in `_open`, which checks
 the name and then ties the rest of the request to that open collection, so switching
 profiles halfway through makes the request fail instead of reaching the wrong one.
+
+A session starts only when Anki has a backup. It syncs with AnkiWeb first and again at the
+end, if the profile is signed in. When Anki asks which copy of the cards should replace the
+other, Reflex never answers. That choice is made in Anki's window.
 """
 
 import base64
 import threading
+import time
 from dataclasses import dataclass, field
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from pathlib import Path
 
 from .anki_connect import AnkiConnect, AnkiError
 
 # Anki wraps numbers in invisible text-direction marks.
 _MARKS = dict.fromkeys(map(ord, "\u2068\u2069"))
+
+# Someone is standing at the mirror, so a slow connection must not hold up the cards.
+SYNC_SECONDS = 20
+# How long Anki gets to stop a sync that ran out of time.
+CANCEL_SECONDS = 10
 
 
 @dataclass
@@ -32,6 +43,8 @@ class ReviewSession:
     deck_name: str
     limit: int | None
     answers: list[Answer] = field(default_factory=list)
+    # How many of the answers have reached AnkiWeb. Anki can't undo those.
+    synced: int = 0
 
 
 @dataclass
@@ -50,6 +63,10 @@ class AnkiReview:
         self._lock = threading.Lock()
         self._session: ReviewSession | None = None
         self._pending: Pending | None = None
+        self._syncing = False
+        # Anki is showing the question that only a person may answer.
+        self._choosing = False
+        self._last_sync: dict | None = None
 
     def _open(self) -> str:
         """Returns Anki's id for the open collection, or raises if it is not the allowed one."""
@@ -58,20 +75,36 @@ class AnkiReview:
         except AnkiError as error:
             if error.kind == "collectionUnavailable":
                 raise AnkiError("noProfile", "No profile is open in Anki.") from error
+            if error.kind == "busy" and self._choosing:
+                raise AnkiError("syncChoice", "Anki is asking which cards to keep.") from error
             raise
+        self._choosing = False
         if collection["profile"] != self.profile:
             raise AnkiError("wrongProfile", f"Reflex only uses the Anki profile named {self.profile}.")
         return collection["session"]
 
     def status(self) -> dict:
         try:
-            self._open()
+            if self._newest_backup(self._open()) is None:
+                raise AnkiError("noBackup", "Anki hasn't made a backup of this profile yet.")
         except AnkiError as error:
-            return {"state": error.kind, "message": str(error), "profile": self.profile}
+            # Anki turns requests away during a sync. Ours ends by itself.
+            if not (error.kind == "busy" and self._syncing):
+                return {"state": error.kind, "message": str(error), "profile": self.profile}
         return {"state": "ready", "message": "", "profile": self.profile}
+
+    def safety(self) -> dict:
+        """When Anki last made a backup, and how the last sync went."""
+        with self._lock:
+            backup = self._newest_backup(self._open())
+            return {"backup": backup and backup.isoformat(), "sync": self._last_sync}
 
     def decks(self) -> list[dict]:
         """Top-level decks. Their counts include the decks inside them."""
+        with self._lock:
+            return self._decks()
+
+    def _decks(self) -> list[dict]:
         session = self._open()
         decks = []
         for deck in self._anki.call("decks.list", session=session):
@@ -91,12 +124,13 @@ class AnkiReview:
 
     def progress(self) -> dict:
         """Today's reviews and the six days before, using the day boundary set in Anki."""
-        session = self._open()
-        today = self._anki.call("statistics.getToday", session=session)
-        history = {
-            day["day"]: day["count"]
-            for day in self._anki.call("statistics.getReviewDays", session=session)
-        }
+        with self._lock:
+            session = self._open()
+            today = self._anki.call("statistics.getToday", session=session)
+            history = {
+                day["day"]: day["count"]
+                for day in self._anki.call("statistics.getReviewDays", session=session)
+            }
         last = date.fromisoformat(today["day"])
         previous = [history.get((last - timedelta(days=n)).isoformat(), 0) for n in range(6, 0, -1)]
         return {"completed": today["count"], "previousDays": previous}
@@ -108,6 +142,12 @@ class AnkiReview:
     def start(self, deck_id: str, limit: int | None) -> dict:
         with self._lock:
             session = self._open()
+            backup_warning = self._check_backup(session)
+            sync = self._sync(session)
+            if sync["state"] == "choice":
+                raise AnkiError("syncChoice", "Anki is asking which cards to keep.")
+            # A sync can replace the collection.
+            session = self._open()
             names = {deck["id"]: deck["name"] for deck in self._anki.call("decks.list", session=session)}
             if deck_id not in names:
                 raise AnkiError("notFound", "That deck is no longer in Anki.")
@@ -115,7 +155,8 @@ class AnkiReview:
             self._pending = None
             # Leaving first makes Anki build a fresh queue.
             self._reload(session)
-            return self._current(session)
+            warning = "Couldn't sync. Your reviews will sync later." if sync["state"] == "failed" else backup_warning
+            return {**self._current(session), "warning": warning}
 
     def current(self) -> dict | None:
         with self._lock:
@@ -169,6 +210,8 @@ class AnkiReview:
             review = self._require_session()
             if not review.answers:
                 raise AnkiError("conflict", "There is nothing to undo in this session.")
+            if len(review.answers) <= review.synced:
+                raise AnkiError("conflict", "Synced reviews can't be undone.")
             last = review.answers[-1]
             if self._latest_review(session, last.card_id) != last.review_id:
                 raise AnkiError("conflict", "That card changed in Anki, so it can't be undone here.")
@@ -187,11 +230,105 @@ class AnkiReview:
     def play_audio(self) -> None:
         self._for_card("reviewer.playAudio")
 
-    def end(self) -> None:
+    def end(self) -> dict:
+        """Closes the session and reports how the sync went."""
         with self._lock:
-            self._session = None
-            self._pending = None
-            self._anki.run("application.navigate", view="deckBrowser", session=self._open())
+            try:
+                return self._leave()
+            finally:
+                self._session = None
+                self._pending = None
+
+    def step_away(self) -> dict | None:
+        """Syncs an unfinished session, so other devices see its reviews. It can still be resumed."""
+        with self._lock:
+            review = self._session
+            if review is None or len(review.answers) == review.synced:
+                return None
+            return self._leave()
+
+    def _leave(self) -> dict:
+        session = self._open()
+        self._settle(session)
+        result = self._sync(session)
+        if self._session and result["state"] == "synced":
+            self._session.synced = len(self._session.answers)
+        return result
+
+    def _sync(self, session: str) -> dict:
+        """Syncs the cards through Anki. Anki syncs images and sounds by itself in the background."""
+        self._anki.run("application.navigate", view="deckBrowser", session=session)
+        self._syncing = True
+        try:
+            state, message = self._run_sync(session)
+        finally:
+            self._syncing = False
+        self._choosing = state == "choice"
+        self._last_sync = {
+            "state": state,
+            "message": message.translate(_MARKS),
+            "at": datetime.now().astimezone().isoformat(),
+        }
+        return self._last_sync
+
+    def _run_sync(self, session: str) -> tuple[str, str]:
+        try:
+            operation = self._anki.call("collection.sync", includeMedia=False, session=session)
+        except AnkiError as error:
+            if error.kind == "authenticationRequired":
+                return "off", ""
+            if error.kind in ("busy", "editorConflict"):
+                return "failed", str(error)
+            raise
+        deadline = time.monotonic() + SYNC_SECONDS
+        cancelled = False
+        while True:
+            progress = self._anki.call("operations.get", operationId=operation["operationId"])
+            state = progress["state"]
+            if state == "succeeded":
+                return "synced", ""
+            if state == "waitingForUser":
+                return "choice", ""
+            if state in ("failed", "cancelled"):
+                error = progress["error"]
+                if (error.get("data") or {}).get("type") == "authenticationRequired":
+                    return "off", ""
+                return "failed", "AnkiWeb took too long." if cancelled else error["message"]
+            if time.monotonic() > deadline:
+                if cancelled:
+                    raise AnkiError("busy", "Anki is still syncing.")
+                try:
+                    self._anki.call("operations.cancel", operationId=operation["operationId"])
+                except AnkiError as error:
+                    # It may have finished in the meantime. The next look tells.
+                    if error.kind != "unsupportedCapability":
+                        raise
+                cancelled = True
+                deadline = time.monotonic() + CANCEL_SECONDS
+            time.sleep(0.05)
+
+    def _newest_backup(self, session: str) -> datetime | None:
+        """Only looks at the names and dates of the files. Anki makes and removes them."""
+        media = self._anki.call("media.getDirectory", session=session)["path"]
+        files = [file.stat() for file in (Path(media).parent / "backups").glob("*.colpkg")]
+        times = [file.st_mtime for file in files if file.st_size]
+        return datetime.fromtimestamp(max(times)).astimezone() if times else None
+
+    def _check_backup(self, session: str) -> str | None:
+        """Refuses to go on without a backup. Returns a warning if the newest one is old.
+
+        Anki makes a backup about half an hour after a change, and when it closes. AnkiConnect
+        has no way to ask for one.
+        """
+        backup = self._newest_backup(session)
+        if backup is None:
+            raise AnkiError("noBackup", "Anki hasn't made a backup of this profile yet.")
+        today = self._anki.call("statistics.getToday", session=session)["day"]
+        days = self._anki.call("statistics.getReviewDays", session=session)
+        last = max((day["day"] for day in days if day["count"] and day["day"] < today), default=None)
+        if last and backup.date().isoformat() < last:
+            return f"Anki's last backup is from {backup:%b} {backup.day}."
+        return None
 
     def _for_card(self, method: str) -> None:
         with self._lock:

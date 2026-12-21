@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { ankiApi, ApiError, type AnkiDeck, type AnkiReview, type AnkiStatus } from './api'
+import { ankiApi, ApiError, type AnkiDeck, type AnkiReview, type AnkiStatus, type AnkiSync } from './api'
 import * as clock from './session'
 import type { Clock, Rating } from './session'
 import { addToProgress, loadProgress, navigate, useStore } from './store'
@@ -12,6 +12,10 @@ interface State extends Clock {
   label: string
   limitMs: number | null
   busy: boolean
+  /** True while Anki syncs and gets the first card ready. */
+  starting: boolean
+  /** How the sync after the last review went. Null while it is running. */
+  sync: AnkiSync | null
   /** When `review` last came from Anki. */
   updatedAt: number
   /** Why the review can't continue right now. It retries by itself. */
@@ -25,6 +29,8 @@ interface State extends Clock {
 const closed = {
   review: null,
   busy: false,
+  starting: false,
+  sync: null,
   updatedAt: 0,
   problem: null,
   notice: null,
@@ -43,6 +49,7 @@ export const lastDeck = () => window.localStorage.getItem(LAST_DECK)
 
 /** Checks the connection. Decks and progress load when it opens, or when `everything` is asked for. */
 export async function checkAnki(everything = false) {
+  if (get().starting) return
   let status: AnkiStatus
   try {
     status = await ankiApi.status()
@@ -55,6 +62,7 @@ export async function checkAnki(everything = false) {
     try {
       const [decks, review] = await Promise.all([ankiApi.decks(), ankiApi.current(), loadProgress()])
       set({ decks })
+      if (get().starting) return
       // A review that started while this was loading is newer than the answer.
       if (!get().busy && get().review === before) set({ review })
     } catch (error) {
@@ -103,8 +111,14 @@ export async function startAnki(
   { limit = null, limitMs = null }: { limit?: number | null; limitMs?: number | null },
 ) {
   window.localStorage.setItem(LAST_DECK, deck.id)
-  set({ ...closed, label: deck.name, limitMs, runningSince: Date.now() })
-  await send(() => ankiApi.start(deck.id, limit))
+  if (get().busy) return
+  set({ ...closed, starting: true, label: deck.name, limitMs })
+  await send(async () => {
+    const review = await ankiApi.start(deck.id, limit)
+    set({ runningSince: Date.now(), notice: review.warning ?? null })
+    return review
+  })
+  set({ starting: false })
   if (get().review?.card) navigate('review/session')
   else if (get().problem) void checkAnki()
 }
@@ -167,6 +181,14 @@ function finish() {
   navigate('review/complete')
   void ankiApi
     .end()
-    .catch(() => undefined)
+    .then(
+      (sync) => set({ sync }),
+      () => undefined,
+    )
     .then(loadProgress)
+}
+
+/** Syncs a review that was left unfinished, so its ratings reach other devices. */
+export function stepAway() {
+  if (get().review?.reviewed && !get().busy) ankiApi.stepAway().catch(() => undefined)
 }

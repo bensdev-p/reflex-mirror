@@ -55,11 +55,21 @@ Keep Anki running while you review. It can stay behind other windows.
 | What the mirror says | What to do |
 |---|---|
 | Can't reach Anki | Start Anki. The mirror notices within a few seconds. If Anki is already open, visit `http://127.0.0.1:8765` in your browser. If that page doesn't load, AnkiConnect isn't running: install it (step 2) and restart Anki. |
+| Back up Anki first | Choose File, Create Backup. Reflex doesn't start a review until Anki has made at least one backup of the profile. |
+| Choose which cards to keep | Only with AnkiWeb. See below. |
 | Anki has another profile open | Choose File, Switch Profile and open `Reflex Test`. |
 | AnkiConnect needs an update | Choose Tools, Add-ons, Check for Updates, then restart Anki. |
 | Anki didn't let Reflex in | AnkiConnect has an API key. Run `set REFLEX_ANKI_KEY=your-key` before `npm run dev`. |
 
-Known limits: cards that ask you to type show only the answer, custom fonts stored in a deck are not loaded, and syncing is not built yet.
+Known limits: cards that ask you to type show only the answer and custom fonts stored in a deck are not loaded.
+
+### Backups and AnkiWeb
+
+Anki makes the backups: about half an hour after a change, and when it closes. Reflex checks that one exists before each review and tells you if the newest is older than your last day of reviews. To go back to one, choose **File, Revert to Backup** in Anki.
+
+Reflex syncs only if the open Anki profile is signed in to AnkiWeb. `Reflex Test` shouldn't be, so there it does nothing. In a signed-in profile it syncs before a review, after it, and when you leave one unfinished. If AnkiWeb can't be reached, you can still review and the ratings sync later. Reviews that have synced can't be undone from the mirror.
+
+Sometimes the cards here and on AnkiWeb can't be combined, and one copy has to replace the other. Reflex never picks. It waits until you choose in Anki's window: **Upload** replaces the cards on AnkiWeb with the ones here, **Download** does the opposite, and **Cancel** changes nothing.
 
 ## Try it without a mouse
 

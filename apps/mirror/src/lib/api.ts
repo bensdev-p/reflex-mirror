@@ -36,6 +36,16 @@ export interface AnkiStatus {
   message: string
   profile: string
 }
+/** `off` means the Anki profile isn't signed in. `choice` means Anki is asking a person what to keep. */
+export interface AnkiSync {
+  state: 'off' | 'synced' | 'failed' | 'choice'
+  message: string
+  at: string
+}
+export interface AnkiSafety {
+  backup: string | null
+  sync: AnkiSync | null
+}
 export interface AnkiDeck {
   id: string
   name: string
@@ -55,6 +65,8 @@ export interface AnkiReview {
   limit: number | null
   reviewed: number
   card: AnkiCard | null
+  /** Something to mention when the review starts. */
+  warning?: string | null
 }
 
 export const defaultSettings: Settings = {
@@ -88,13 +100,13 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function request<T>(path: string, init?: RequestInit, timeoutMs = 12_000): Promise<T> {
   let response: Response
   try {
     response = await fetch(`/api/${path}`, {
       ...init,
       headers: { 'Content-Type': 'application/json' },
-      signal: AbortSignal.timeout(12_000),
+      signal: AbortSignal.timeout(timeoutMs),
     })
   } catch {
     throw new ApiError('backend', "Reflex's backend isn't answering.")
@@ -111,7 +123,7 @@ export const api = {
   weather: () => request<Weather>('weather'),
   calendar: () => request<CalendarEvent>('calendar'),
   sampleCards: () => request<SampleCards>('sample'),
-  progress: () => request<Progress>('progress'),
+  progress: () => request<Progress>('progress', undefined, 45_000),
   settings: () => request<Settings>('settings'),
   saveSettings: (settings: Settings) =>
     request<Settings>('settings', { method: 'PUT', body: JSON.stringify(settings) }),
@@ -120,18 +132,22 @@ export const api = {
   undoReview: (id: string) => request<void>(`reviews/${id}`, { method: 'DELETE' }),
 }
 
+/** Any of these may have to wait for a sync, which the backend stops after about 30 seconds. */
+const anki = <T,>(path: string, init?: RequestInit) => request<T>(`anki/${path}`, init, 45_000)
 const post = <T,>(path: string, body?: object) =>
-  request<T>(path, { method: 'POST', body: JSON.stringify(body ?? {}) })
+  anki<T>(path, { method: 'POST', body: JSON.stringify(body ?? {}) })
 
 export const ankiApi = {
   status: () => request<AnkiStatus>('anki/status'),
-  decks: () => request<AnkiDeck[]>('anki/decks'),
-  start: (deck: string, limit: number | null) => post<AnkiReview>('anki/review', { deck, limit }),
-  current: () => request<AnkiReview | null>('anki/review'),
-  end: () => request<void>('anki/review', { method: 'DELETE' }),
-  reveal: (cardId: string) => post<AnkiReview>('anki/review/reveal', { cardId }),
-  answer: (body: { id: string; cardId: string; rating: Rating }) => post<AnkiReview>('anki/review/answer', body),
-  undo: () => post<AnkiReview>('anki/review/undo'),
-  restartTimer: () => post<void>('anki/review/timer'),
-  playAudio: () => post<void>('anki/review/audio'),
+  decks: () => anki<AnkiDeck[]>('decks'),
+  safety: () => anki<AnkiSafety>('safety'),
+  start: (deck: string, limit: number | null) => post<AnkiReview>('review', { deck, limit }),
+  current: () => anki<AnkiReview | null>('review'),
+  end: () => anki<AnkiSync>('review', { method: 'DELETE' }),
+  stepAway: () => post<AnkiSync | null>('review/away'),
+  reveal: (cardId: string) => post<AnkiReview>('review/reveal', { cardId }),
+  answer: (body: { id: string; cardId: string; rating: Rating }) => post<AnkiReview>('review/answer', body),
+  undo: () => post<AnkiReview>('review/undo'),
+  restartTimer: () => post<void>('review/timer'),
+  playAudio: () => post<void>('review/audio'),
 }
