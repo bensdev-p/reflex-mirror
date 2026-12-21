@@ -3,9 +3,9 @@ import {
   api,
   defaultSettings,
   sample,
-  type AnkiQueue,
   type CalendarEvent,
   type Progress,
+  type SampleCards,
   type Settings,
   type Weather,
 } from './api'
@@ -18,13 +18,17 @@ interface State {
   route: string
   /** False when the backend is unreachable and the built-in sample data is in use. */
   backendOnline: boolean
+  /** True once the first attempt to reach the backend is over, so the settings are the real ones. */
+  started: boolean
   /** Each service is null when it failed, so one failure never hides the others. */
   weather: Weather | null
   calendar: CalendarEvent | null
-  anki: AnkiQueue | null
+  cards: SampleCards | null
   progress: Progress
   settings: Settings
   session: Session | null
+  /** The last finished review, for the summary screen. */
+  summary: { cards: number; ms: number } | null
   /** Question ids asked at the current practice station. */
   asked: string[]
   /** Failures switched on from the developer panel. */
@@ -37,9 +41,11 @@ const readRoute = () => window.location.hash.replace(/^#\/?/, '') || 'ambient'
 export const useStore = create<State>(() => ({
   route: readRoute(),
   backendOnline: false,
+  started: false,
   ...sample,
   settings: defaultSettings,
   session: null,
+  summary: null,
   asked: [],
   faults: { weather: false, anki: false, patient: false },
   roomPreview: true,
@@ -58,13 +64,13 @@ export async function loadServices() {
   try {
     await api.health()
   } catch {
-    set({ backendOnline: false })
+    set({ backendOnline: false, started: true })
     return
   }
-  const [weather, calendar, anki, progress, settings] = await Promise.allSettled([
+  const [weather, calendar, cards, progress, settings] = await Promise.allSettled([
     api.weather(),
     api.calendar(),
-    api.anki(),
+    api.sampleCards(),
     api.progress(),
     api.settings(),
   ])
@@ -72,23 +78,38 @@ export async function loadServices() {
     result.status === 'fulfilled' ? result.value : null
   set({
     backendOnline: true,
+    started: true,
     weather: value(weather),
     calendar: value(calendar),
-    anki: value(anki),
+    cards: value(cards),
     progress: value(progress) ?? get().progress,
     settings: value(settings) ?? get().settings,
   })
 }
 
-export function saveSettings(change: Partial<Settings>) {
+export async function saveSettings(change: Partial<Settings>) {
   const settings = { ...get().settings, ...change }
   set({ settings })
-  if (get().backendOnline) api.saveSettings(settings).catch(reportFailure)
+  if (!get().backendOnline) return
+  try {
+    await api.saveSettings(settings)
+  } catch (error) {
+    reportFailure(error)
+  }
 }
 
-const reportFailure = (error: unknown) => console.error('Could not save to the backend', error)
+/** Today's count comes from Anki or from the sample log, depending on the card setting. */
+export async function loadProgress() {
+  try {
+    set({ progress: await api.progress() })
+  } catch (error) {
+    reportFailure(error)
+  }
+}
 
-const addToProgress = (amount: number) =>
+const reportFailure = (error: unknown) => console.error('The backend request failed', error)
+
+export const addToProgress = (amount: number) =>
   set(({ progress }) => ({ progress: { ...progress, completed: progress.completed + amount } }))
 
 export function beginReview(
@@ -114,7 +135,10 @@ export function rateCard(rating: Rating) {
   if (rating !== 'again') addToProgress(1)
   const entry = next.log.at(-1)
   if (entry && get().backendOnline) api.addReview(entry).catch(reportFailure)
-  if (session.isFinished(next)) navigate('review/complete')
+  if (session.isFinished(next)) {
+    set({ summary: { cards: next.done, ms: session.studied(next, Date.now()) } })
+    navigate('review/complete')
+  }
 }
 
 export function undoRating() {
