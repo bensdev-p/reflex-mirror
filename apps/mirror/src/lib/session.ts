@@ -1,0 +1,105 @@
+export type Rating = 'again' | 'hard' | 'good' | 'easy'
+
+export interface Card {
+  id: string
+  deck: string
+  front: string
+  back: string
+  highlight?: string
+  extra?: string
+}
+
+export interface ReviewEntry {
+  id: string
+  cardId: string
+  rating: Rating
+}
+
+/** One review session. Every function here returns a new session and never changes its input. */
+export interface Session {
+  label: string
+  total: number
+  queue: Card[]
+  revealed: boolean
+  done: number
+  log: ReviewEntry[]
+  /** The session as it was before the last rating, for undo. */
+  previous: Session | null
+  /** Timed sessions end after the current card once this many ms have been studied. */
+  limitMs: number | null
+  studiedMs: number
+  /** When the running stretch started. Null while paused. */
+  runningSince: number | null
+}
+
+/** How many cards later an "Again" card returns. */
+const AGAIN_GAP = 3
+
+export function startSession(
+  label: string,
+  cards: Card[],
+  now: number,
+  options: { limit?: number; limitMs?: number } = {},
+): Session {
+  const queue = cards.slice(0, options.limit)
+  return {
+    label,
+    total: queue.length,
+    queue,
+    revealed: false,
+    done: 0,
+    log: [],
+    previous: null,
+    limitMs: options.limitMs ?? null,
+    studiedMs: 0,
+    runningSince: now,
+  }
+}
+
+export const studied = (s: Session, now: number) =>
+  s.studiedMs + (s.runningSince === null ? 0 : now - s.runningSince)
+
+export const isPaused = (s: Session) => s.runningSince === null
+
+export const isFinished = (s: Session) => s.queue.length === 0
+
+export const reveal = (s: Session): Session => ({ ...s, revealed: true })
+
+export const pause = (s: Session, now: number): Session => ({
+  ...s,
+  studiedMs: studied(s, now),
+  runningSince: null,
+})
+
+export const resume = (s: Session, now: number): Session =>
+  s.runningSince === null ? { ...s, runningSince: now } : s
+
+export function rate(s: Session, rating: Rating, now: number, id: string): Session {
+  const [card, ...rest] = s.queue
+  if (!card || !s.revealed) return s
+  const outOfTime = s.limitMs !== null && studied(s, now) >= s.limitMs
+  const queue = outOfTime
+    ? []
+    : rating === 'again'
+      ? [...rest.slice(0, AGAIN_GAP), card, ...rest.slice(AGAIN_GAP)]
+      : rest
+  const next: Session = {
+    ...s,
+    queue,
+    revealed: false,
+    done: rating === 'again' ? s.done : s.done + 1,
+    log: [...s.log, { id, cardId: card.id, rating }],
+    previous: s,
+  }
+  return queue.length === 0 ? pause(next, now) : next
+}
+
+/** Returns to the last rated card with its answer showing. Study time is kept. */
+export function undo(s: Session, now: number): { session: Session; removed: ReviewEntry | null } {
+  const removed = s.log.at(-1)
+  if (!s.previous || !removed) return { session: s, removed: null }
+  return {
+    session: { ...s.previous, studiedMs: studied(s, now), runningSince: now },
+    removed,
+  }
+}

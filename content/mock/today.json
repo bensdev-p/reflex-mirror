@@ -1,0 +1,5 @@
+{
+  "weather": { "temperature": 42, "unit": "F", "condition": "Sunny" },
+  "calendar": { "title": "Small group", "time": "9:00 AM", "location": "Room 204" },
+  "progress": { "completedBefore": 42, "previousDays": [28, 52, 37, 61, 48, 64] }
+}

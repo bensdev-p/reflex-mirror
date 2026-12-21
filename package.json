@@ -1,0 +1,15 @@
+{
+  "name": "reflex-mirror",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.12" },
+  "workspaces": ["apps/*"],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:web": "node scripts/dev.mjs --web-only",
+    "build": "npm run build -w @reflex/mirror",
+    "test": "npm run test -w @reflex/mirror",
+    "test:backend": "node scripts/dev.mjs --test-backend",
+    "typecheck": "npm run typecheck -w @reflex/mirror"
+  }
+}

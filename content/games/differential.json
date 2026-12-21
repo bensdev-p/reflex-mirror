@@ -1,0 +1,13 @@
+{
+  "clues": [
+    "A 34-year-old has three months of fatigue and weight loss.",
+    "They feel lightheaded when they stand up.",
+    "They have started craving salty food.",
+    "Their gums and the creases of their palms look darker.",
+    "Sodium is 128 and potassium is 5.7.",
+    "Morning cortisol is low and ACTH is high."
+  ],
+  "answer": "Primary adrenal insufficiency",
+  "alias": "Addison disease",
+  "explanation": "Low cortisol leaves ACTH high, which darkens the skin. Low aldosterone causes salt wasting and high potassium."
+}
