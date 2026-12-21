@@ -1,0 +1,328 @@
+{
+ "overhead": {
+  "text": "It hurts when I reach overhead.",
+  "audio": "voice/overhead.mp3",
+  "words": [
+   "It",
+   "hurts",
+   "when",
+   "I",
+   "reach",
+   "overhead."
+  ],
+  "wtimes": [
+   0,
+   200,
+   520,
+   680,
+   840,
+   1160
+  ],
+  "wdurations": [
+   200,
+   320,
+   160,
+   160,
+   320,
+   553
+  ]
+ },
+ "hello": {
+  "text": "Hi. My right shoulder has been bothering me for about three weeks.",
+  "audio": "voice/hello.mp3",
+  "words": [
+   "Hi.",
+   "My",
+   "right",
+   "shoulder",
+   "has",
+   "been",
+   "bothering",
+   "me",
+   "for",
+   "about",
+   "three",
+   "weeks."
+  ],
+  "wtimes": [
+   0,
+   600,
+   960,
+   1240,
+   1720,
+   1920,
+   2160,
+   2720,
+   2880,
+   3080,
+   3480,
+   3760
+  ],
+  "wdurations": [
+   280,
+   280,
+   280,
+   480,
+   200,
+   240,
+   560,
+   160,
+   200,
+   400,
+   280,
+   505
+  ]
+ },
+ "onset": {
+  "text": "It started after I painted my kitchen ceiling. Nothing popped, it just got sore.",
+  "audio": "voice/onset.mp3",
+  "words": [
+   "It",
+   "started",
+   "after",
+   "I",
+   "painted",
+   "my",
+   "kitchen",
+   "ceiling.",
+   "Nothing",
+   "popped,",
+   "it",
+   "just",
+   "got",
+   "sore."
+  ],
+  "wtimes": [
+   0,
+   120,
+   600,
+   920,
+   1080,
+   1520,
+   1760,
+   2200,
+   2800,
+   3200,
+   3600,
+   3760,
+   4000,
+   4280
+  ],
+  "wdurations": [
+   120,
+   480,
+   320,
+   160,
+   440,
+   240,
+   440,
+   600,
+   400,
+   400,
+   160,
+   240,
+   280,
+   392
+  ]
+ },
+ "night": {
+  "text": "Yeah, if I roll onto that side it wakes me up.",
+  "audio": "voice/night.mp3",
+  "words": [
+   "Yeah,",
+   "if",
+   "I",
+   "roll",
+   "onto",
+   "that",
+   "side",
+   "it",
+   "wakes",
+   "me",
+   "up."
+  ],
+  "wtimes": [
+   50,
+   280,
+   440,
+   600,
+   920,
+   1240,
+   1520,
+   1840,
+   2000,
+   2280,
+   2520
+  ],
+  "wdurations": [
+   230,
+   160,
+   160,
+   320,
+   320,
+   280,
+   320,
+   160,
+   280,
+   240,
+   161
+  ]
+ },
+ "worried": {
+  "text": "I'm a little worried I tore something. I need my arm for work.",
+  "audio": "voice/worried.mp3",
+  "words": [
+   "I'm",
+   "a",
+   "little",
+   "worried",
+   "I",
+   "tore",
+   "something.",
+   "I",
+   "need",
+   "my",
+   "arm",
+   "for",
+   "work."
+  ],
+  "wtimes": [
+   0,
+   160,
+   240,
+   480,
+   920,
+   1120,
+   1480,
+   1960,
+   2160,
+   2480,
+   2720,
+   3000,
+   3320
+  ],
+  "wdurations": [
+   160,
+   80,
+   240,
+   440,
+   200,
+   360,
+   480,
+   200,
+   320,
+   240,
+   280,
+   320,
+   271
+  ]
+ },
+ "try": {
+  "text": "Okay, I'll lift both arms as far as I can.",
+  "audio": "voice/try.mp3",
+  "words": [
+   "Okay,",
+   "I'll",
+   "lift",
+   "both",
+   "arms",
+   "as",
+   "far",
+   "as",
+   "I",
+   "can."
+  ],
+  "wtimes": [
+   50,
+   480,
+   800,
+   1120,
+   1480,
+   1840,
+   1960,
+   2160,
+   2360,
+   2600
+  ],
+  "wdurations": [
+   430,
+   320,
+   320,
+   360,
+   360,
+   120,
+   200,
+   200,
+   205,
+   270
+  ]
+ },
+ "limit": {
+  "text": "Ow. That's as far as this one goes.",
+  "audio": "voice/limit.mp3",
+  "words": [
+   "Ow.",
+   "That's",
+   "as",
+   "far",
+   "as",
+   "this",
+   "one",
+   "goes."
+  ],
+  "wtimes": [
+   50,
+   600,
+   1000,
+   1160,
+   1400,
+   1600,
+   1800,
+   2120
+  ],
+  "wdurations": [
+   280,
+   400,
+   160,
+   240,
+   200,
+   200,
+   320,
+   430
+  ]
+ },
+ "relief": {
+  "text": "Okay. It feels better once it's back down.",
+  "audio": "voice/relief.mp3",
+  "words": [
+   "Okay.",
+   "It",
+   "feels",
+   "better",
+   "once",
+   "it's",
+   "back",
+   "down."
+  ],
+  "wtimes": [
+   50,
+   720,
+   960,
+   1400,
+   1760,
+   2040,
+   2320,
+   2680
+  ],
+  "wdurations": [
+   430,
+   240,
+   440,
+   360,
+   280,
+   280,
+   360,
+   280
+  ]
+ }
+}

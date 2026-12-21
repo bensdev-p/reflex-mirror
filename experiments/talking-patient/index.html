@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reflex talking patient test</title>
+<link rel="icon" href="data:,">
+<script type="module" src="/src/main.js"></script>
+</head>
+<body>
+<main class="mirror" id="mirror">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 44 34" aria-hidden="true"><path d="M2 5h9a6 6 0 0 1 0 12H9M4 29c0-6 2-9 6-12l8 12M24 5h9a6 6 0 0 1 0 12h-2M26 29c0-6 2-9 6-12l8 12"/></svg>
+      <span>reflex</span>
+    </div>
+    <div class="timer" id="timer" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="clock">12:00</span></div>
+  </header>
+
+  <section class="stage" id="stage"><canvas id="view"></canvas></section>
+
+  <footer>
+    <p id="caption" class="caption" aria-live="polite"></p>
+    <p id="status" class="status">Pick a question from the panel</p>
+  </footer>
+
+  <section class="intro" id="intro">
+    <p class="eyebrow">Practice</p>
+    <h1>Shoulder<br>pain</h1>
+    <p class="sub">Focused MSK exam</p>
+    <p class="body">Take a focused history and examine the right shoulder.</p>
+    <button id="enter" class="primary" disabled>Loading patient…</button>
+  </section>
+</main>
+
+<aside class="panel" id="panel">
+  <h2>Test panel</h2>
+  <button id="demo" class="primary">Run the whole test</button>
+
+  <h3>Ask him</h3>
+  <div class="grid" id="questions"></div>
+  <form id="typed"><input id="text" type="text" placeholder="Type something for him to say" aria-label="Text to speak"><button>Say</button></form>
+  <p class="hint" id="voiceNote">Typed text uses a voice installed on this computer.</p>
+
+  <h3>Expression</h3>
+  <div class="grid" id="expressions"></div>
+  <label>Grimace <output id="grimaceOut">0%</output><input id="grimace" type="range" min="0" max="100" value="0"></label>
+
+  <h3>Raise the arms</h3>
+  <div class="row">
+    <select id="movement" aria-label="Movement"><option value="flexion">Forward (flexion)</option><option value="abduction">Out to the side (abduction)</option></select>
+    <select id="side" aria-label="Side"><option value="both">Both arms</option><option value="right">Right arm</option><option value="left">Left arm</option></select>
+  </div>
+  <label>Right arm limit <output id="limitOut"></output><input id="limit" type="range" min="30" max="170"></label>
+  <label>Pain starts at <output id="onsetOut"></output><input id="onset" type="range" min="10" max="165"></label>
+  <label>Speed <output id="speedOut"></output><input id="speed" type="range" min="20" max="120"></label>
+  <div class="grid two"><button id="raise">Raise</button><button id="lower">Lower</button><button id="sit">Sit</button><button id="stand">Stand</button></div>
+
+  <h3>Joint check</h3>
+  <table><thead><tr><th></th><th>Asked</th><th>Measured</th></tr></thead>
+  <tbody><tr><td>Right arm</td><td id="rGoal">–</td><td id="rReal">–</td></tr><tr><td>Left arm</td><td id="lGoal">–</td><td id="lReal">–</td></tr></tbody></table>
+
+  <h3>Performance</h3>
+  <div class="row"><select id="quality" aria-label="Quality"><option value="high">High (laptop)</option><option value="low">Low (Raspberry Pi)</option></select><button id="bench">10 s benchmark</button></div>
+  <pre id="stats"></pre>
+</aside>
+</body>
+</html>
