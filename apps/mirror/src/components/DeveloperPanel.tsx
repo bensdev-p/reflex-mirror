@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react'
 import { navigate, useStore, type Fault } from '../lib/store'
+import { chooseMicrophone, useVoice, voiceDetail } from '../lib/voice'
 
 const jumps = [
   ['Ambient', 'ambient'],
@@ -62,6 +64,7 @@ export function DeveloperPanel({ actualSize, onToggleSize }: { actualSize: boole
           ))}
         </div>
       </section>
+      <VoiceTest />
       <section>
         <h2>Remote control keys</h2>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
@@ -90,6 +93,60 @@ export function DeveloperPanel({ actualSize, onToggleSize }: { actualSize: boole
         ))}
       </section>
     </aside>
+  )
+}
+
+/** Shows whether sound arrives and what was made of it, to find out why a word was missed. Nothing is kept. */
+function VoiceTest() {
+  const on = useStore((s) => s.settings.voice)
+  const online = useStore((s) => s.backendOnline)
+  const { state, heard, model, microphone, chosen, level, silent } = useVoice()
+  const [inputs, setInputs] = useState<MediaDeviceInfo[]>([])
+
+  useEffect(() => {
+    // Names are hidden until a microphone has been opened once.
+    if (!microphone) return
+    void navigator.mediaDevices.enumerateDevices().then((all) => setInputs(all.filter((d) => d.kind === 'audioinput')))
+  }, [microphone])
+
+  if (!on) return null
+  return (
+    <section className="flex flex-col gap-2">
+      <h2>Voice</h2>
+      {state === 'off' || !microphone ? (
+        <p className="text-muted">{model?.state === 'ready' && state === 'off' ? 'The microphone is off on this screen' : voiceDetail(online, on, state, model)}</p>
+      ) : (
+        <>
+          <select
+            aria-label="Microphone"
+            className="w-full rounded-lg bg-[#35302b] px-2 py-1.5"
+            value={inputs.some((d) => d.deviceId === chosen) ? chosen : (inputs.find((d) => d.label === microphone)?.deviceId ?? '')}
+            onChange={(event) => chooseMicrophone(event.target.value)}
+          >
+            {inputs.map((d) => (
+              <option key={d.deviceId} value={d.deviceId}>
+                {d.label}
+              </option>
+            ))}
+          </select>
+          <div className="h-2 overflow-hidden rounded-full bg-white/15" role="meter" aria-label="Sound level" aria-valuenow={Math.round(level * 100)}>
+            <div className="h-full rounded-full bg-mint" style={{ width: `${Math.min(Math.sqrt(level) * 100, 100)}%` }} />
+          </div>
+          {silent && <p className="text-gold">No sound at all from this microphone. Choose another one above, or check that it isn't muted.</p>}
+          <p className="text-muted">{heard ? <Heard {...heard} /> : 'Nothing heard yet'}</p>
+        </>
+      )}
+    </section>
+  )
+}
+
+function Heard({ text, command, ignored }: { text: string; command: string | null; ignored?: 'long' | 'noise' }) {
+  if (ignored === 'long') return 'Ignored talk or noise longer than 2.5 seconds'
+  if (ignored === 'noise') return 'Heard a sound, but no words'
+  return (
+    <>
+      Heard “{text}”, <span className={command ? 'text-mint' : ''}>{command ? 'done' : 'ignored'}</span>
+    </>
   )
 }
 

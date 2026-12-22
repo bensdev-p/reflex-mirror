@@ -6,7 +6,8 @@ from pathlib import Path
 from typing import Literal
 from urllib.parse import urlsplit
 
-from fastapi import FastAPI, Request, Response
+from fastapi import FastAPI, Request, Response, WebSocket, WebSocketDisconnect
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -15,6 +16,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from .anki_connect import AnkiConnect, AnkiError
 from .anki_review import AnkiReview
 from .db import Database
+from .voice import VoiceModel
 
 REPO = Path(__file__).resolve().parents[3]
 LOCAL_HOSTS = ["127.0.0.1", "localhost"]
@@ -29,6 +31,7 @@ class Settings(BaseModel):
     cards: Literal["sample", "anki"] = "sample"
     cardColors: Literal["mirror", "deck"] = "mirror"
     cardZoom: float = Field(2.2, ge=1, le=4)
+    voice: bool = False
 
 
 class Review(BaseModel):
@@ -58,6 +61,7 @@ def create_app(
     content_dir: Path = REPO / "content",
     web_dir: Path = REPO / "apps" / "mirror" / "dist",
     anki: AnkiReview | None = None,
+    voice: VoiceModel | None = None,
 ) -> FastAPI:
     app = FastAPI(title="Reflex")
     db = Database(db_path or Path(os.environ.get("REFLEX_DB", REPO / "data" / "reflex.db")))
@@ -65,6 +69,7 @@ def create_app(
         AnkiConnect(key=os.environ.get("REFLEX_ANKI_KEY")),
         profile=os.environ.get("REFLEX_ANKI_PROFILE", "Reflex Test"),
     )
+    voice = voice or VoiceModel(REPO / "data" / "voice")
     sample = json.loads((content_dir / "mock" / "cards.json").read_text(encoding="utf-8"))
     today = json.loads((content_dir / "mock" / "today.json").read_text(encoding="utf-8"))
 
@@ -200,6 +205,37 @@ def create_app(
                 (new.model_dump_json(),),
             )
         return new
+
+    @app.get("/api/voice")
+    def voice_status() -> dict:
+        return voice.status()
+
+    @app.post("/api/voice/download", status_code=202)
+    def download_voice() -> dict:
+        voice.download()
+        return voice.status()
+
+    @app.websocket("/api/voice/listen")
+    async def listen(socket: WebSocket) -> None:
+        # The check above covers ordinary requests only. Browsers always send an origin here.
+        if urlsplit(socket.headers.get("origin", "")).hostname not in LOCAL_HOSTS:
+            return await socket.close(1008)
+        if voice.status()["state"] != "ready":
+            return await socket.close(1013)
+        await socket.accept()
+        listener = await run_in_threadpool(voice.listener)
+        await socket.send_json({"ready": True})
+        try:
+            while True:
+                pcm = await socket.receive_bytes()
+                for heard in await run_in_threadpool(listener.feed, pcm):
+                    # When it was said, so that a slow computer can't rate a card shown since.
+                    ago = listener.milliseconds_since(heard["start"])
+                    await socket.send_json(
+                        {"command": heard["command"], "text": heard["text"], "ignored": heard.get("ignored"), "ago": ago}
+                    )
+        except WebSocketDisconnect:
+            pass
 
     # After `npm run build`, the backend serves the whole app from one address.
     if web_dir.is_dir():

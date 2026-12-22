@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
+import { VOICE_EVENT } from './voice'
 
-/** Calls back once after a stretch with no keyboard, mouse or touch input. */
+/** Calls back once after a stretch with no keyboard, mouse, touch or voice input. */
 export function useIdle(ms: number, onIdle: () => void) {
   const latest = useRef(onIdle)
   useEffect(() => {
@@ -12,7 +13,7 @@ export function useIdle(ms: number, onIdle: () => void) {
       window.clearTimeout(timer)
       timer = window.setTimeout(() => latest.current(), ms)
     }
-    const events = ['keydown', 'pointerdown', 'pointermove', 'hashchange'] as const
+    const events = ['keydown', 'pointerdown', 'pointermove', 'hashchange', VOICE_EVENT] as const
     restart()
     for (const event of events) window.addEventListener(event, restart)
     return () => {

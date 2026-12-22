@@ -1,12 +1,19 @@
 import { useEffect, useRef } from 'react'
+import type { Rating } from './session'
 
-/** Everything the mirror can be told to do. A Bluetooth remote or voice will send these too. */
-export type Action = 'primary' | 'hold' | 'left' | 'right' | 'up' | 'down' | 'undo' | 'home'
+/** What the buttons on a remote do. Their meaning depends on the screen. */
+export type Button = 'primary' | 'hold' | 'left' | 'right' | 'up' | 'down' | 'undo' | 'home'
 
-/** Returns true when the action was used, so nothing else handles it. */
-export type Handler = (action: Action) => boolean
+/** Spoken commands name exactly what they do, so "show answer" can never turn into Good. */
+export type Spoken = Rating | 'show' | 'pause' | 'resume' | 'start' | 'end'
 
-const KEYS: Record<string, Action> = {
+/** Everything the mirror can be told to do. */
+export type Action = Button | Spoken
+
+/** Returns true when the action was used up, so nothing else handles it. `at` is when it was pressed or said. */
+export type Handler = (action: Action, at: number) => boolean
+
+const KEYS: Record<string, Button> = {
   ' ': 'primary',
   Enter: 'primary',
   ArrowLeft: 'left',
@@ -22,9 +29,11 @@ export const HOLD_MS = 650
 
 const handlers: Handler[] = []
 
-export function dispatch(action: Action) {
+/** Returns false when nothing on screen had a use for the action. */
+export function dispatch(action: Action, at = Date.now()) {
   // The newest screen gets the first chance.
-  for (const handler of [...handlers].reverse()) if (handler(action)) return
+  for (const handler of [...handlers].reverse()) if (handler(action, at)) return true
+  return false
 }
 
 /**
@@ -37,7 +46,7 @@ export function useRemote(handler: Handler, fallback = false) {
     latest.current = handler
   })
   useEffect(() => {
-    const entry: Handler = (action) => latest.current(action)
+    const entry: Handler = (action, at) => latest.current(action, at)
     if (fallback) handlers.unshift(entry)
     else handlers.push(entry)
     return () => {

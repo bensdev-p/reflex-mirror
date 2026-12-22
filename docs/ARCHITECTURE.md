@@ -8,7 +8,7 @@ The browser shows the interface. A small FastAPI server on the same computer hol
 - **The interface runs without the backend.** It falls back to the same files in `content/` that the backend serves, and reconnects by itself.
 - **Anki owns scheduling.** Reflex shows what Anki's reviewer shows and hands back ratings. It never opens the collection file.
 - **One named profile.** Every request checks the open Anki profile first. See below.
-- **One input path.** Keys become actions in `remote.ts`. The Bluetooth remote, voice and gestures should send those same actions.
+- **One input path.** Keys and spoken commands become actions in `remote.ts`. Gestures should do the same. Spoken commands have their own actions, because a button's meaning changes with the screen: "show answer" must never turn into Good.
 
 ## What is pretend
 
@@ -32,6 +32,19 @@ The browser shows the interface. A small FastAPI server on the same computer hol
 - **Local pages only.** The backend rejects commands from other websites open in the same browser.
 
 Before pointing Reflex at a real collection, it still needs sync before and after a session, and a backup step.
+
+## Voice
+
+The page captures the microphone and streams it to `/api/voice/listen` on this computer. `voice.py` finds the speech, turns it into text, and `voice_commands.py` decides if it is a command.
+
+- **Optional.** `requirements-voice.txt` is installed separately. If that fails, only voice is missing.
+- **Whole utterances only.** The recognizer hears any English, so ordinary talk becomes ordinary text and matches nothing. A recognizer limited to our words would force talk into the nearest command.
+- **A rating needs quiet.** 0.6 seconds without speech before and after it. This is the main reason a rating takes a moment.
+- **A rating belongs to the card it was said to.** The backend reports how long ago a word began, and the review ignores words from before the answer appeared.
+- **A missed word beats a wrong one.** Single words must match exactly. "Show answer" is matched loosely, because turning a card over does no harm.
+- **Private.** The microphone is open only on the screens in `voiceRules.ts`, and the corner says so. Audio and text are never stored or logged.
+
+The recognizer is [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) with the Kroko English model and Silero voice detection. The model is downloaded from the sherpa-onnx releases, checked against a fixed checksum and kept in `data/voice`. Its makers describe it as free for non-commercial use, so check the license before using Reflex for anything else.
 
 ## Sample review session
 

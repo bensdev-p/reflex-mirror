@@ -1,6 +1,7 @@
 import { Minus, Plus } from 'lucide-react'
 import { MainButton, Screen, Title } from '../components/ui'
 import { loadProgress, navigate, saveSettings, useStore } from '../lib/store'
+import { askForMicrophone, useVoice, voiceDetail } from '../lib/voice'
 
 const steps = {
   goal: [25, 50, 75, 100, 125, 150, 200, 250, 300],
@@ -10,6 +11,8 @@ const steps = {
 }
 
 export function Settings() {
+  const voiceState = useVoice((s) => s.state)
+  const voiceModel = useVoice((s) => s.model)
   const settings = useStore((s) => s.settings)
   const online = useStore((s) => s.backendOnline)
   const live = settings.cards === 'anki'
@@ -22,8 +25,8 @@ export function Settings() {
     return (
       <div className="flex items-center justify-between">
         <p>
-          <span className="block text-[48px] font-medium">{label}</span>
-          <span className="mt-2 block text-[40px] font-light text-muted tabular-nums">{value}</span>
+          <span className="block text-[48px] leading-tight font-medium">{label}</span>
+          <span className="mt-2 block text-[40px] leading-tight font-light text-muted tabular-nums">{value}</span>
         </p>
         <div className="flex gap-5">
           <Step label={`Lower ${label}`} onClick={() => lower !== undefined && saveSettings({ [key]: lower })} disabled={lower === undefined}>
@@ -40,7 +43,7 @@ export function Settings() {
   return (
     <Screen>
       <Title>Settings</Title>
-      <div className="mt-14 flex flex-col gap-9">
+      <div className="mt-12 flex flex-col gap-7">
         {row('goal', 'Morning goal', `${settings.goal} cards`)}
         {row('ambientAfterSeconds', 'Quiet screen after', seconds < 60 ? `${seconds} seconds` : `${seconds / 60} min`)}
         {row('sleepAfterMinutes', 'Screen off after', `${settings.sleepAfterMinutes} min`)}
@@ -51,6 +54,16 @@ export function Settings() {
           disabled={!online}
           on={live}
           onChange={(on) => void saveSettings({ cards: on ? 'anki' : 'sample' }).then(loadProgress)}
+        />
+        <Switch
+          label="Voice commands"
+          detail={voiceDetail(online, settings.voice, voiceState, voiceModel)}
+          disabled={!online}
+          on={settings.voice}
+          onChange={(on) => {
+            void saveSettings({ voice: on })
+            if (on) void askForMicrophone()
+          }}
         />
         {live && (
           <>
@@ -75,8 +88,8 @@ function Switch(props: { label: string; detail?: string; on: boolean; disabled?:
   return (
     <div className="flex min-h-28 items-center justify-between">
       <p>
-        <span className="block text-[48px] font-medium">{props.label}</span>
-        {props.detail && <span className="mt-2 block text-[40px] font-light text-muted">{props.detail}</span>}
+        <span className="block text-[48px] leading-tight font-medium">{props.label}</span>
+        {props.detail && <span className="mt-2 block text-[40px] leading-tight font-light text-muted">{props.detail}</span>}
       </p>
       <button
         role="switch"

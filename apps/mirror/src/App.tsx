@@ -4,9 +4,12 @@ import { Boot } from './components/Boot'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { MainNav } from './components/MainNav'
 import { Stage } from './components/Stage'
+import { VoiceStatus } from './components/VoiceStatus'
 import { useIdle } from './lib/idle'
 import { dispatch, listenToKeyboard, moveFocus, useRemote } from './lib/remote'
 import { loadServices, navigate, useStore } from './lib/store'
+import { useListening, useVoice, useVoiceModel } from './lib/voice'
+import { listensOn } from './lib/voiceRules'
 import { Ambient } from './screens/Ambient'
 import { DailyDifferential } from './screens/DailyDifferential'
 import { ExternalGame } from './screens/ExternalGame'
@@ -49,6 +52,8 @@ export function App() {
   const [booting, setBooting] = useState(() => window.location.hash === '')
   const [asleep, setAsleep] = useState(false)
   const Screen = screens[route]
+  const online = useStore((s) => s.backendOnline)
+  const voiceReady = useVoice((s) => s.model?.state === 'ready')
 
   useEffect(listenToKeyboard, [])
 
@@ -71,6 +76,9 @@ export function App() {
     if (!neverIdle.has(route)) setAsleep(true)
   })
 
+  useVoiceModel(settings.voice, online)
+  useListening(settings.voice && online && voiceReady && !asleep && !booting && listensOn(route))
+
   useRemote((action) => {
     switch (action) {
       case 'home':
@@ -87,9 +95,17 @@ export function App() {
         if (focused?.closest('[data-stage]')) focused.click()
         return true
       }
-      default:
+      case 'start':
+        document.querySelector<HTMLElement>('[data-stage] [data-autofocus]')?.click()
+        return true
+      case 'left':
+      case 'right':
+      case 'up':
+      case 'down':
         moveFocus(action)
         return true
+      default:
+        return false
     }
   }, true)
 
@@ -108,6 +124,7 @@ export function App() {
           </ErrorBoundary>
         </motion.main>
         {withNav.has(route) && <MainNav route={route} />}
+        <VoiceStatus />
         {booting && <Boot onDone={() => setBooting(false)} />}
         {asleep && <Asleep onWake={() => setAsleep(false)} />}
       </Stage>
