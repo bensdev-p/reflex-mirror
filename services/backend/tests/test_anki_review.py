@@ -1,15 +1,23 @@
 """Tests against a stand-in for Anki that copies the behavior seen in Anki 26.11."""
 
+import os
+from datetime import datetime
+
 import pytest
 from fastapi.testclient import TestClient
 
+from reflex_backend import anki_review
 from reflex_backend.anki_connect import AnkiError
 from reflex_backend.anki_review import AnkiReview
 from reflex_backend.main import create_app
 
 
 class FakeAnki:
-    def __init__(self, cards=5, profile="Reflex Test"):
+    def __init__(self, folder, cards=5, profile="Reflex Test"):
+        self.folder = folder
+        self.sync_states = [{"state": "failed", "error": {"data": {"type": "authenticationRequired"}}}]
+        self.synced = []  # How many ratings Anki held at each sync.
+        self.review_days = []
         self.profile = profile
         self.queue = [str(100 + n) for n in range(cards)]
         self.log = []  # (review id, card id, rating)
@@ -31,6 +39,30 @@ class FakeAnki:
     def _check(self, session):
         if session != f"session-{self.profile}":
             raise AnkiError("staleSession", "The collection session changed.")
+
+    def media_getDirectory(self, session):
+        self._check(session)
+        return {"path": str(self.folder / "collection.media")}
+
+    def statistics_getToday(self, session):
+        return {"day": "2026-12-21", "count": len(self.log)}
+
+    def statistics_getReviewDays(self, session):
+        return self.review_days
+
+    def collection_sync(self, includeMedia, session):
+        self._check(session)
+        assert self.shown is None, "Anki must leave the reviewer before a sync"
+        self.synced.append(len(self.log))
+        self.progress = iter(self.sync_states)
+        return {"operationId": "sync"}
+
+    def operations_get(self, operationId):
+        self.operation = next(self.progress, None) or self.operation
+        return self.operation
+
+    def operations_cancel(self, operationId):
+        self.progress = iter([{"state": "cancelled", "error": {"message": "Interrupted"}}])
 
     def decks_list(self, session):
         self._check(session)
@@ -99,9 +131,19 @@ class FakeAnki:
         return {"label": "Answer Card", "changed": True}
 
 
+def make_backup(folder, day):
+    (folder / "backups").mkdir(exist_ok=True)
+    file = folder / "backups" / f"backup-{day}.colpkg"
+    file.write_bytes(b"x")
+    noon = datetime.fromisoformat(f"{day}T12:00").timestamp()
+    os.utime(file, (noon, noon))
+    return file
+
+
 @pytest.fixture
-def fake():
-    return FakeAnki()
+def fake(tmp_path):
+    make_backup(tmp_path, "2026-12-21")
+    return FakeAnki(tmp_path)
 
 
 @pytest.fixture
@@ -130,6 +172,7 @@ def test_only_the_named_profile_is_used(fake, review):
         lambda: review.answer("answer-1", "100", "good"),
         review.undo,
         review.play_audio,
+        review.safety,
         review.end,
     ):
         with pytest.raises(AnkiError) as error:
@@ -233,3 +276,81 @@ def test_errors_reach_the_interface(tmp_path, fake, review):
     fake.profile = "Main"
     blocked = client.get("/api/anki/decks")
     assert (blocked.status_code, blocked.json()["error"]) == (503, "wrongProfile")
+
+
+def test_no_review_starts_without_a_backup(tmp_path, fake, review):
+    (tmp_path / "backups" / "backup-2026-12-21.colpkg").write_bytes(b"")
+    assert review.status()["state"] == "noBackup"
+    with pytest.raises(AnkiError) as error:
+        review.start("2", None)
+    assert error.value.kind == "noBackup"
+    assert fake.synced == []
+
+
+def test_an_old_backup_is_mentioned(tmp_path, fake, review):
+    fake.review_days = [{"day": "2026-12-20", "count": 3}, {"day": "2026-12-21", "count": 3}]
+    assert review.start("2", None)["warning"] is None
+    (tmp_path / "backups" / "backup-2026-12-21.colpkg").unlink()
+    make_backup(tmp_path, "2026-12-03")
+    assert review.start("2", None)["warning"] == "Anki's last backup is from Dec 3."
+
+
+def test_a_profile_that_is_not_signed_in_just_reviews(review):
+    assert review.start("2", None)["warning"] is None
+    assert review.end()["state"] == "off"
+
+
+def test_a_session_syncs_before_and_after(fake, review):
+    fake.sync_states = [{"state": "running"}, {"state": "succeeded"}]
+    review.start("2", 2)
+    rate(review, 2)
+    assert review.end()["state"] == "synced"
+    assert fake.synced == [0, 2]
+    assert review.safety()["sync"]["state"] == "synced"
+
+
+def test_a_failed_sync_does_not_stop_the_review(fake, review):
+    fake.sync_states = [{"state": "failed", "error": {"message": "No network", "data": {"type": "ioError"}}}]
+    state = review.start("2", None)
+    assert state["card"] and "sync later" in state["warning"]
+
+
+def test_a_slow_sync_is_stopped(monkeypatch, fake, review):
+    monkeypatch.setattr(anki_review, "SYNC_SECONDS", 0)
+    fake.sync_states = [{"state": "running"}]
+    assert review.start("2", None)["card"]
+    assert "operations.cancel" in fake.calls
+    assert review.safety()["sync"]["message"] == "AnkiWeb took too long."
+
+
+def test_reflex_never_chooses_which_cards_to_keep(monkeypatch, fake, review):
+    fake.sync_states = [{"state": "waitingForUser"}]
+    with pytest.raises(AnkiError) as error:
+        review.start("2", None)
+    assert error.value.kind == "syncChoice"
+    assert "operations.cancel" not in fake.calls and fake.shown is None
+
+    # Anki turns everything away until someone answers.
+    answered = fake.collection_get
+    def busy():
+        raise AnkiError("busy", "Collection lifecycle operation is active.")
+    monkeypatch.setattr(fake, "collection_get", busy)
+    assert review.status()["state"] == "syncChoice"
+    monkeypatch.setattr(fake, "collection_get", answered)
+    assert review.status()["state"] == "ready"
+
+
+def test_stepping_away_syncs_and_keeps_the_place(fake, review):
+    fake.sync_states = [{"state": "succeeded"}]
+    review.start("2", None)
+    assert review.step_away() is None
+    rate(review, 2)
+    assert review.step_away()["state"] == "synced"
+    assert review.step_away() is None
+    assert fake.synced == [0, 2]
+    state = review.current()
+    assert (state["card"]["id"], state["reviewed"]) == ("102", 2)
+    with pytest.raises(AnkiError, match="Synced"):
+        review.undo()
+    rate(review)
+    assert review.undo()["reviewed"] == 2

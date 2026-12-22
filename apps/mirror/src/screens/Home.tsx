@@ -14,7 +14,7 @@ export function Home() {
   const now = useNow()
   const { settings, calendar, progress } = useStore()
   const weather = useStore((s) => (s.faults.weather ? null : s.weather))
-  const { problem, first, unfinished, begin } = useDecks()
+  const { problem, first, unfinished, starting, begin } = useDecks()
 
   return (
     <Screen>
@@ -45,9 +45,9 @@ export function Home() {
       </div>
 
       {!problem && first && (
-        <MainButton onClick={() => (unfinished ? navigate('review/session') : begin(first, morning(first)))}>
-          <Play size={52} fill="currentColor" />
-          {unfinished ? `Resume, ${unfinished.done}${unfinished.total ? ` of ${unfinished.total}` : ' done'}` : 'Review Anki'}
+        <MainButton disabled={starting} onClick={() => (unfinished ? navigate('review/session') : begin(first, morning(first)))}>
+          {!starting && <Play size={52} fill="currentColor" />}
+          {starting ? 'Getting your cards' : unfinished ? `Resume, ${unfinished.done}${unfinished.total ? ` of ${unfinished.total}` : ' done'}` : 'Review Anki'}
         </MainButton>
       )}
 

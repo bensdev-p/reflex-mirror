@@ -6,12 +6,15 @@ import { MainButton } from '../components/ui'
 import { catchUp, endAnki, isFresh, pauseAnki, rateAnki, resumeAnki, revealAnki, undoAnki, useAnki } from '../lib/ankiReview'
 import { useNow } from '../lib/clock'
 import { ankiProblem } from '../lib/decks'
+import { useIdle } from '../lib/idle'
 import { useReviewControls } from '../lib/reviewControls'
 import { isPaused, studied } from '../lib/session'
-import { useStore } from '../lib/store'
+import { navigate, useStore } from '../lib/store'
 import { ReviewProblem } from './ReviewProblem'
 
 const RETRY_MS = 3000
+/** Long enough to do your hair. After this the review waits on the home screen and syncs. */
+const LEFT_MS = 15 * 60_000
 
 export function AnkiReviewer() {
   const anki = useAnki()
@@ -35,6 +38,8 @@ export function AnkiReviewer() {
     const retry = window.setInterval(() => void catchUp(), RETRY_MS)
     return () => window.clearInterval(retry)
   }, [stuck])
+
+  useIdle(LEFT_MS, () => navigate('home'))
 
   const togglePause = () => (paused ? resumeAnki() : pauseAnki())
   const scroll = () => setScrolls((n) => n + 1)

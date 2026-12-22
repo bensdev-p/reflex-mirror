@@ -7,6 +7,7 @@ import { Stage } from './components/Stage'
 import { VoiceStatus } from './components/VoiceStatus'
 import { useIdle } from './lib/idle'
 import { dispatch, listenToKeyboard, moveFocus, useRemote } from './lib/remote'
+import { stepAway } from './lib/ankiReview'
 import { loadServices, navigate, useStore } from './lib/store'
 import { useListening, useVoice, useVoiceModel } from './lib/voice'
 import { listensOn } from './lib/voiceRules'
@@ -64,6 +65,10 @@ export function App() {
     }, 15_000)
     return () => window.clearInterval(retry)
   }, [])
+
+  useEffect(() => {
+    if (route === 'ambient') stepAway()
+  }, [route])
 
   useEffect(() => {
     document.querySelector<HTMLElement>('[data-stage] [data-autofocus]')?.focus()

@@ -1,5 +1,8 @@
 import { Minus, Plus } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { MainButton, Screen, Title } from '../components/ui'
+import { ankiApi, type AnkiSafety } from '../lib/api'
+import { formatTime } from '../lib/clock'
 import { loadProgress, navigate, saveSettings, useStore } from '../lib/store'
 import { askForMicrophone, useVoice, voiceDetail } from '../lib/voice'
 
@@ -17,6 +20,12 @@ export function Settings() {
   const online = useStore((s) => s.backendOnline)
   const live = settings.cards === 'anki'
   const seconds = settings.ambientAfterSeconds
+  const [safety, setSafety] = useState<AnkiSafety | null>(null)
+
+  useEffect(() => {
+    if (!live) return
+    ankiApi.safety().then(setSafety, () => setSafety(null))
+  }, [live])
 
   const row = (key: keyof typeof steps, label: string, value: string) => {
     const options = steps[key]
@@ -50,7 +59,7 @@ export function Settings() {
         <Switch label="24-hour clock" on={settings.use24Hour} onChange={(use24Hour) => saveSettings({ use24Hour })} />
         <Switch
           label="Use my Anki cards"
-          detail={online ? undefined : 'Needs the backend running'}
+          detail={!online ? 'Needs the backend running' : live && safety ? describeSafety(safety, settings.use24Hour) : undefined}
           disabled={!online}
           on={live}
           onChange={(on) => void saveSettings({ cards: on ? 'anki' : 'sample' }).then(loadProgress)}
@@ -82,6 +91,20 @@ export function Settings() {
       </MainButton>
     </Screen>
   )
+}
+
+function describeSafety({ backup, sync }: AnkiSafety, use24Hour: boolean) {
+  const when = (iso: string) => {
+    const date = new Date(iso)
+    return date.toDateString() === new Date().toDateString()
+      ? `at ${formatTime(date.getTime(), use24Hour)}`
+      : date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  }
+  const parts = [backup ? `Backed up ${when(backup)}` : 'No backup yet']
+  if (sync?.state === 'synced') parts.push(`synced ${when(sync.at)}`)
+  if (sync?.state === 'failed') parts.push('last sync failed')
+  if (sync?.state === 'off') parts.push('sync is off')
+  return parts.join(', ')
 }
 
 function Switch(props: { label: string; detail?: string; on: boolean; disabled?: boolean; onChange: (on: boolean) => void }) {
