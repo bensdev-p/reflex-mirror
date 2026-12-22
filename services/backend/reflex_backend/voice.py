@@ -29,6 +29,11 @@ SPEECH_FILES = ["encoder.onnx", "decoder.onnx", "joiner.onnx", "tokens.txt"]
 
 LONGEST_COMMAND = 2.5
 """Seconds. Anything longer is conversation and is never turned into text."""
+LONGEST_SENTENCE = 12
+"""Seconds. The same limit when talking to the practice patient, where whole sentences count."""
+PAUSE_IN_COMMAND = 0.35
+PAUSE_IN_SENTENCE = 0.7
+"""Seconds without speech that end an utterance. People pause for breath inside a question."""
 QUIET_AROUND_RATING = 0.6
 """Seconds without speech before and after a rating, so a word inside a sentence can't rate."""
 LEAD_IN = 0.3
@@ -104,7 +109,7 @@ class VoiceModel:
         if digest.hexdigest() != checksum:
             raise ValueError("unexpected file")
 
-    def listener(self) -> "Listener":
+    def listener(self, conversation: bool = False) -> "Listener":
         with self._lock:
             if self._recognizer is None:
                 files = {name.split(".")[0]: str(self._folder / name) for name in SPEECH_FILES}
@@ -113,10 +118,10 @@ class VoiceModel:
         config.sample_rate = RATE
         config.silero_vad.model = str(self._folder / "silero_vad.onnx")
         config.silero_vad.threshold = 0.5
-        config.silero_vad.min_silence_duration = 0.35
+        config.silero_vad.min_silence_duration = PAUSE_IN_SENTENCE if conversation else PAUSE_IN_COMMAND
         config.silero_vad.min_speech_duration = 0.1
         detector = sherpa_onnx.VoiceActivityDetector(config, buffer_size_in_seconds=60)
-        return Listener(detector, self._transcribe)
+        return Listener(detector, self._transcribe, conversation)
 
     def _transcribe(self, samples) -> str:
         stream = self._recognizer.create_stream()
@@ -130,9 +135,14 @@ class VoiceModel:
 
 
 class Listener:
-    """Follows one microphone. Audio goes in, and what was heard comes out."""
+    """Follows one microphone. Audio goes in, and what was heard comes out.
 
-    def __init__(self, detector, transcribe: Callable):
+    In a conversation, sentences come out as text and nothing can rate a card.
+    """
+
+    def __init__(self, detector, transcribe: Callable, conversation: bool = False):
+        self._conversation = conversation
+        self._longest = LONGEST_SENTENCE if conversation else LONGEST_COMMAND
         self._detector = detector
         self._transcribe = transcribe
         self._window = 512
@@ -161,7 +171,7 @@ class Listener:
         return round((self._total + len(self._waiting) - sample) * 1000 / RATE)
 
     def _step(self, window) -> list[dict]:
-        self._recent = np.concatenate([self._recent, window])[-RATE * 6 :]
+        self._recent = np.concatenate([self._recent, window])[-int(RATE * (self._longest + 3.5)) :]
         self._total += len(window)
         self._detector.accept_waveform(window)
         heard = []
@@ -187,14 +197,14 @@ class Listener:
             return []
         if self._speech_began is None:
             self._speech_began = self._total
-        if self._told_long or self._total - self._speech_began <= LONGEST_COMMAND * RATE:
+        if self._told_long or self._total - self._speech_began <= self._longest * RATE:
             return []
         self._told_long = True
         return [{"command": None, "text": "", "ignored": "long", "start": self._speech_began, "end": self._total}]
 
     def _utterance(self, start: int, end: int) -> list[dict]:
         before = start - self._last_speech_end
-        if end - start > LONGEST_COMMAND * RATE:
+        if end - start > self._longest * RATE:
             self._last_speech_end = end
             return []
         first = self._total - len(self._recent)
@@ -206,6 +216,8 @@ class Listener:
         result = {"command": find_command(text), "text": text, "start": start, "end": end}
         if result["command"] not in RATINGS:
             return [result]
+        if self._conversation:
+            return [{**result, "command": None}]
         if before < QUIET_AROUND_RATING * RATE:
             return [{**result, "command": None}]
         self._pending = result

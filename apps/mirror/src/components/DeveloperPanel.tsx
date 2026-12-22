@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { hearSpeech } from '../lib/speech'
 import { navigate, useStore, type Fault } from '../lib/store'
 import { chooseMicrophone, useVoice, voiceDetail } from '../lib/voice'
 
@@ -7,8 +8,9 @@ const jumps = [
   ['Today', 'home'],
   ['Review', 'review'],
   ['Practice', 'practice'],
-  ['Station', 'practice/shoulder-pain'],
+  ['Station', 'practice/daniel'],
   ['Room', 'practice/room'],
+  ['Diagnosis', 'practice/diagnosis'],
   ['Feedback', 'practice/feedback'],
   ['Play', 'play'],
   ['Settings', 'settings'],
@@ -46,8 +48,8 @@ export function DeveloperPanel({ actualSize, onToggleSize }: { actualSize: boole
       <div>
         <p className="text-lg font-semibold">Laptop preview</p>
         <p className="mt-1 text-muted">
-          <span className={online ? 'text-mint' : 'text-gold'}>{online ? 'Backend connected' : 'Backend not running'}</span>
-          . {live ? 'Cards come from Anki. The rest is made up.' : 'All data is made up.'}
+          <span className={online ? 'text-mint' : 'text-gold'}>{online ? 'Backend connected' : 'Backend not running'}</span>.{' '}
+          {live ? 'Cards come from Anki. The rest is made up.' : 'All data is made up.'}
         </p>
       </div>
       <section>
@@ -64,6 +66,7 @@ export function DeveloperPanel({ actualSize, onToggleSize }: { actualSize: boole
           ))}
         </div>
       </section>
+      {route === 'practice/room' && <TypeToPatient />}
       <VoiceTest />
       <section>
         <h2>Remote control keys</h2>
@@ -96,6 +99,29 @@ export function DeveloperPanel({ actualSize, onToggleSize }: { actualSize: boole
   )
 }
 
+/** Typing goes the same way as speech, for a laptop without a microphone. */
+function TypeToPatient() {
+  const [text, setText] = useState('')
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (text.trim()) hearSpeech(text, false)
+        setText('')
+      }}
+    >
+      <h2>Type to the patient</h2>
+      <input
+        aria-label="Type to the patient"
+        placeholder="Now raise your left arm"
+        className="w-full rounded-lg bg-[#35302b] px-3 py-1.5"
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+      />
+    </form>
+  )
+}
+
 /** Shows whether sound arrives and what was made of it, to find out why a word was missed. Nothing is kept. */
 function VoiceTest() {
   const on = useStore((s) => s.settings.voice)
@@ -114,13 +140,19 @@ function VoiceTest() {
     <section className="flex flex-col gap-2">
       <h2>Voice</h2>
       {state === 'off' || !microphone ? (
-        <p className="text-muted">{model?.state === 'ready' && state === 'off' ? 'The microphone is off on this screen' : voiceDetail(online, on, state, model)}</p>
+        <p className="text-muted">
+          {model?.state === 'ready' && state === 'off'
+            ? 'The microphone is off on this screen'
+            : voiceDetail(online, on, state, model)}
+        </p>
       ) : (
         <>
           <select
             aria-label="Microphone"
             className="w-full rounded-lg bg-[#35302b] px-2 py-1.5"
-            value={inputs.some((d) => d.deviceId === chosen) ? chosen : (inputs.find((d) => d.label === microphone)?.deviceId ?? '')}
+            value={
+              inputs.some((d) => d.deviceId === chosen) ? chosen : (inputs.find((d) => d.label === microphone)?.deviceId ?? '')
+            }
             onChange={(event) => chooseMicrophone(event.target.value)}
           >
             {inputs.map((d) => (
@@ -129,10 +161,19 @@ function VoiceTest() {
               </option>
             ))}
           </select>
-          <div className="h-2 overflow-hidden rounded-full bg-white/15" role="meter" aria-label="Sound level" aria-valuenow={Math.round(level * 100)}>
+          <div
+            className="h-2 overflow-hidden rounded-full bg-white/15"
+            role="meter"
+            aria-label="Sound level"
+            aria-valuenow={Math.round(level * 100)}
+          >
             <div className="h-full rounded-full bg-mint" style={{ width: `${Math.min(Math.sqrt(level) * 100, 100)}%` }} />
           </div>
-          {silent && <p className="text-gold">No sound at all from this microphone. Choose another one above, or check that it isn't muted.</p>}
+          {silent && (
+            <p className="text-gold">
+              No sound at all from this microphone. Choose another one above, or check that it isn't muted.
+            </p>
+          )}
           <p className="text-muted">{heard ? <Heard {...heard} /> : 'Nothing heard yet'}</p>
         </>
       )}
@@ -140,12 +181,23 @@ function VoiceTest() {
   )
 }
 
-function Heard({ text, command, ignored }: { text: string; command: string | null; ignored?: 'long' | 'noise' }) {
-  if (ignored === 'long') return 'Ignored talk or noise longer than 2.5 seconds'
+function Heard({
+  text,
+  command,
+  answered,
+  ignored,
+}: {
+  text: string
+  command: string | null
+  answered?: boolean
+  ignored?: 'long' | 'noise'
+}) {
+  if (ignored === 'long') return 'Ignored talk or noise that went on too long'
   if (ignored === 'noise') return 'Heard a sound, but no words'
   return (
     <>
-      Heard “{text}”, <span className={command ? 'text-mint' : ''}>{command ? 'done' : 'ignored'}</span>
+      Heard “{text}”,{' '}
+      <span className={command || answered ? 'text-mint' : ''}>{command ? 'done' : answered ? 'answered' : 'ignored'}</span>
     </>
   )
 }

@@ -10,6 +10,7 @@
     "build": "npm run build -w @reflex/mirror",
     "test": "npm run test -w @reflex/mirror",
     "test:backend": "node scripts/dev.mjs --test-backend",
+    "test:patient": "npm run test:patient -w @reflex/mirror",
     "typecheck": "npm run typecheck -w @reflex/mirror"
   }
 }

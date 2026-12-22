@@ -2,7 +2,7 @@
 
 A study mirror: hands-free Anki reviews, a practice patient, daily medical games and a quiet dashboard on a 1080 x 1920 portrait display.
 
-Everything runs on your own computer. It starts with made-up cards, and can review real ones through Anki. The weather, calendar and patient are still made up, and nothing uses the camera. The microphone stays off unless you switch on voice commands.
+Everything runs on your own computer. It starts with made-up cards, and can review real ones through Anki. The weather and calendar are still made up, the two practice patients are fictional, and nothing uses the camera. The microphone stays off unless you switch on voice commands.
 
 ## Run it on Windows
 
@@ -71,6 +71,22 @@ Reflex syncs only if the open Anki profile is signed in to AnkiWeb. `Reflex Test
 
 Sometimes the cards here and on AnkiWeb can't be combined, and one copy has to replace the other. Reflex never picks. It waits until you choose in Anki's window: **Upload** replaces the cards on AnkiWeb with the ones here, **Download** does the opposite, and **Cancel** changes nothing.
 
+## See a practice patient
+
+Open **Practice** and pick Daniel or Martin. You have 12 minutes to take a history and examine the shoulder. Then you say what you think it is, and see what you covered and missed.
+
+There are three ways to talk to the patient:
+
+- **Pick a question** from the lists under the picture, with the remote, keys or mouse.
+- **Say it** in your own words, if voice commands are on. Wait until the bottom of the screen shows **Listening**.
+- **Type it** in the panel beside the mirror, on a laptop.
+
+You can combine things, such as "Hi, I'm a medical student. What brings you in today?" For the exam, try "Raise both arms out to the side", "Now just the left", "Lift your right arm until it hurts" or "Turn your arms outward". "End the station" finishes early.
+
+The patient answers from a fixed set of recorded lines and matches your words with simple rules, so some questions get "Could you say that another way?" There are no hands-on, resisted or named tests yet.
+
+The findings come from published sources, listed in each file in `content/cases`. They were read as search extracts, a few numbers are marked there as guesses, and no clinician has reviewed them.
+
 ## Use your voice
 
 1. Open Settings (hold the logo) and switch on **Voice commands**.
@@ -88,9 +104,11 @@ Sometimes the cards here and on AnkiWeb can't be combined, and one copy has to r
 | "End session" | Finishes early. The other cards stay due |
 | "Go home" | Back to Today. The review waits for you |
 
+With a practice patient, whatever you say goes to the patient. Review commands do nothing there, and only "Go home" still works.
+
 Say the command by itself, with a short pause before and after. "Good" rates a card, "that sounds good" does not. The corner repeats each command it carried out. On a laptop, the panel beside the mirror also shows which microphone is open, how loud it is, and the last thing it heard.
 
-The microphone is open only on Today, Review, during a review and on the summary after it. Speech is recognized on this computer and never recorded or sent anywhere. Reflex only turns sounds shorter than 2.5 seconds into text, and forgets that text straight away.
+The microphone is open only on Today, Review, during a review, on the summary after it, and in the exam room with a practice patient. It is muted while the patient talks, so he can't answer himself. Speech is recognized on this computer and never recorded or sent anywhere. Reflex only turns sounds shorter than 2.5 seconds into text (12 seconds in the exam room), and forgets that text straight away.
 
 | What the mirror says | What to do |
 |---|---|
@@ -122,7 +140,8 @@ The panel beside the mirror is only for development. It jumps between screens, h
 | Command | What it does |
 |---|---|
 | `npm run dev:web` | Starts the interface alone, without Python |
-| `npm test` | Tests the review session logic |
+| `npm test` | Tests the review session, the patient's understanding and the cases |
+| `npm run test:patient` | Checks the 3D patient's movements against each case. Needs Chrome |
 | `npm run test:backend` | Tests the backend |
 | `npm run build` | Checks types and builds the interface. The backend then serves it at <http://127.0.0.1:8000> |
 
@@ -131,7 +150,7 @@ The panel beside the mirror is only for development. It jumps between screens, h
 ```text
 apps/mirror/        The interface (React, Vite, TypeScript, Tailwind)
 services/backend/   The local server (FastAPI, SQLite)
-content/            Sample cards, the shoulder station and the daily game
+content/            Sample cards, the patients and the daily game
 scripts/dev.mjs     Starts everything
 docs/               How it is built and how it looks
 ```
@@ -139,3 +158,5 @@ docs/               How it is built and how it looks
 More in [Architecture](docs/ARCHITECTURE.md) and [Design system](docs/DESIGN_SYSTEM.md).
 
 Cases are fictional. Station feedback is a study aid, not an assessment.
+
+The patient is built from [TalkingHead](https://github.com/met4citizen/TalkingHead) (MIT) and [MakeHuman](https://github.com/makehumancommunity/mpfb2) base shapes (CC0). His voices were recorded with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0).

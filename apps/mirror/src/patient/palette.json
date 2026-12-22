@@ -1,0 +1,18 @@
+{
+  "colors": {
+    "skin": "#e2955f",
+    "lip": "#b8663f",
+    "mouth": "#4a1712",
+    "beard": "#4a3026",
+    "hair": "#3a2620",
+    "brow": "#33211b",
+    "sclera": "#f3ece2",
+    "iris": "#2b1a12",
+    "teeth": "#efe7d8",
+    "tongue": "#a8504a",
+    "shirt": "#33508f",
+    "pants": "#4a444b",
+    "shoe": "#2c2a2e"
+  },
+  "hairShades": [0.85, 1.3]
+}

@@ -17,7 +17,7 @@ The browser shows the interface. A small FastAPI server on the same computer hol
 | Cards | 25 sample cards, until "Use my Anki cards" is on | Always Anki |
 | Weather, calendar | `content/mock/today.json` | Real sources |
 | Today's count | With sample cards, starts at 42 and adds this prototype's ratings | Anki's own count |
-| Patient | Basic shapes with scripted answers | TalkingHead, behind the same `PatientScene` props |
+| Patient | Two fictional cases with recorded answers | More cases, hands-on tests |
 | External games | Open in a browser tab | Open inside the mirror with a way back |
 
 ## Anki
@@ -38,6 +38,16 @@ The browser shows the interface. A small FastAPI server on the same computer hol
 
 Before pointing Reflex at a real collection, try a full AnKing deck and a sync with a throwaway AnkiWeb account.
 
+## Practice patient
+
+- **The case decides, the model only acts.** Each patient is one file in `content/cases` with their lines, range of movement, where it hurts, and sources. `shoulder.ts` never moves an arm past the range in that file. `content/stations/shoulder.json` holds the checklist and the diagnoses to choose from.
+- **One place for the conversation.** `lib/visit.ts` handles buttons, speech and typing the same way. `understand.ts` turns a sentence into one of a fixed set of requests with plain rules, offline.
+- **It works without 3D.** If the scene fails, the questions still give answers as text. `outcome` in `stations.ts` says what a movement would have shown.
+- **3D.** `examRoom.ts` draws the room at 30 frames a second, and drops shadows and sharpness if the computer can't keep up. TalkingHead moves the face, breath and lips. Reflex takes over the arms after it, each frame.
+- **Three.js version.** TalkingHead decides it. Keep one copy.
+
+`npm run test:patient` steps through every movement in Chrome and compares the measured angles with the case. `apps/mirror/scripts` rebuilds the 3D model and records the lines.
+
 ## Voice
 
 The page captures the microphone and streams it to `/api/voice/listen` on this computer. `voice.py` finds the speech, turns it into text, and `voice_commands.py` decides if it is a command.
@@ -47,6 +57,7 @@ The page captures the microphone and streams it to `/api/voice/listen` on this c
 - **A rating needs quiet.** 0.6 seconds without speech before and after it. This is the main reason a rating takes a moment.
 - **A rating belongs to the card it was said to.** The backend reports how long ago a word began, and the review ignores words from before the answer appeared.
 - **A missed word beats a wrong one.** Single words must match exactly. "Show answer" is matched loosely, because turning a card over does no harm.
+- **Talking to a patient is separate.** In the exam room the page asks for `?conversation=true`. Longer sentences and pauses are allowed, and the backend never returns a rating. While the patient talks, and a moment after, the page sends silence instead of the microphone. Without that he hears himself and answers.
 - **Private.** The microphone is open only on the screens in `voiceRules.ts`, and the corner says so. Audio and text are never stored or logged.
 
 The recognizer is [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) with the Kroko English model and Silero voice detection. The model is downloaded from the sherpa-onnx releases, checked against a fixed checksum and kept in `data/voice`. Its makers describe it as free for non-commercial use, so check the license before using Reflex for anything else.
