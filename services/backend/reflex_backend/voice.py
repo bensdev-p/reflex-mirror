@@ -141,9 +141,14 @@ class Listener:
         self._total = 0
         self._last_speech_end = -RATE * 10
         self._pending: dict | None = None
+        self._speech_began: int | None = None
+        self._told_long = False
 
     def feed(self, pcm: bytes) -> list[dict]:
-        """Takes 16-bit samples. Returns `{command, text, start, end}` for each short utterance."""
+        """Takes 16-bit samples. Returns `{command, text, start, end}` for each utterance.
+
+        What was not turned into text has `ignored`, either `long` or `noise`.
+        """
         samples = np.frombuffer(pcm[: len(pcm) // 2 * 2], dtype="<i2").astype(np.float32) / 32768
         self._waiting = np.concatenate([self._waiting, samples])
         heard = []
@@ -165,6 +170,7 @@ class Listener:
             start, end = segment.start, segment.start + len(segment.samples)
             self._detector.pop()
             heard += self._utterance(start, end)
+        heard += self._long_speech()
         if self._pending:
             if self._detector.is_speech_detected():
                 heard.append({**self._pending, "command": None})
@@ -173,6 +179,18 @@ class Listener:
                 heard.append(self._pending)
                 self._pending = None
         return heard
+
+    def _long_speech(self) -> list[dict]:
+        """Reports talk that has gone on too long while it is still going on, once."""
+        if not self._detector.is_speech_detected():
+            self._speech_began, self._told_long = None, False
+            return []
+        if self._speech_began is None:
+            self._speech_began = self._total
+        if self._told_long or self._total - self._speech_began <= LONGEST_COMMAND * RATE:
+            return []
+        self._told_long = True
+        return [{"command": None, "text": "", "ignored": "long", "start": self._speech_began, "end": self._total}]
 
     def _utterance(self, start: int, end: int) -> list[dict]:
         before = start - self._last_speech_end
@@ -183,7 +201,7 @@ class Listener:
         clip = self._recent[max(0, start - int(LEAD_IN * RATE) - first) : end + RATE // 10 - first]
         text = self._transcribe(clip).strip()
         if not text:
-            return []  # A noise, not speech.
+            return [{"command": None, "text": "", "ignored": "noise", "start": start, "end": end}]
         self._last_speech_end = end
         result = {"command": find_command(text), "text": text, "start": start, "end": end}
         if result["command"] not in RATINGS:

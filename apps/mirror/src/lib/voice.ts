@@ -14,6 +14,8 @@ interface Heard {
   text: string
   /** Null when it wasn't a command, or did nothing here. */
   command: Command | null
+  /** Why it wasn't turned into text. */
+  ignored?: 'long' | 'noise'
 }
 
 interface State {
@@ -21,9 +23,29 @@ interface State {
   heard: Heard | null
   /** The recognizer's files, which are downloaded once. */
   model: VoiceModel | null
+  /** The name of the open microphone. */
+  microphone: string
+  /** The microphone to prefer. Empty means the browser's own choice. */
+  chosen: string
+  /** How loud it is right now, from 0 to 1. */
+  level: number
+  /** True after several seconds without any sound at all, which a working microphone never has. */
+  silent: boolean
 }
 
-export const useVoice = create<State>(() => ({ state: 'off', heard: null, model: null }))
+const CHOSEN = 'reflex.microphone'
+const SILENT_MS = 5000
+/** Louder than the last digit of a muted input, quieter than any real room. */
+const SILENCE = 3 / 32768
+const noSound = { microphone: '', level: 0, silent: false }
+
+export const useVoice = create<State>(() => ({
+  state: 'off',
+  heard: null,
+  model: null,
+  chosen: window.localStorage.getItem(CHOSEN) ?? '',
+  ...noSound,
+}))
 const { getState: get, setState: set } = useVoice
 
 /** Lets the idle timers know that someone is there. */
@@ -31,7 +53,14 @@ export const VOICE_EVENT = 'reflex:voice'
 
 const openMicrophone = () =>
   navigator.mediaDevices.getUserMedia({
-    audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+    // The recognizer copes with noise by itself, and the browser's cleaning can remove quiet words.
+    audio: {
+      deviceId: get().chosen ? { ideal: get().chosen } : undefined,
+      channelCount: 1,
+      echoCancellation: false,
+      noiseSuppression: false,
+      autoGainControl: true,
+    },
   })
 
 const microphoneProblem = (error: unknown): VoiceState =>
@@ -54,7 +83,7 @@ function listen() {
   const fail = (state: VoiceState) => {
     if (over) return
     release()
-    set({ state })
+    set({ state, ...noSound })
     window.clearTimeout(retry)
     retry = window.setTimeout(() => void start(), RETRY_MS)
   }
@@ -68,7 +97,9 @@ function listen() {
     }
     if (over) return mic.getTracks().forEach((track) => track.stop())
     microphone = mic
-    mic.getTracks()[0].onended = () => fail('noMicrophone')
+    const [track] = mic.getTracks()
+    track.onended = () => fail('noMicrophone')
+    set({ microphone: track.label })
 
     const context = new AudioContext({ sampleRate: RATE })
     audio = context
@@ -84,7 +115,11 @@ function listen() {
 
     const connection = new WebSocket(`${window.location.origin.replace(/^http/, 'ws')}/api/voice/listen`)
     socket = connection
+    let lastSound = Date.now()
     worklet.port.onmessage = ({ data }) => {
+      const level = new Int16Array(data).reduce((most, sample) => Math.max(most, Math.abs(sample)), 0) / 32768
+      if (level > SILENCE) lastSound = Date.now()
+      set({ level, silent: Date.now() - lastSound > SILENT_MS })
       if (connection.readyState === WebSocket.OPEN) connection.send(data)
     }
     connection.onclose = () => {
@@ -96,7 +131,7 @@ function listen() {
       const command: Command | null = message.command
       const action = command ? actionFor(command, useStore.getState().route) : undefined
       const used = action !== undefined && dispatch(action, Date.now() - message.ago)
-      set({ heard: { text: message.text, command: used ? message.command : null } })
+      set({ heard: { text: message.text, command: used ? message.command : null, ignored: message.ignored } })
       if (used) window.dispatchEvent(new Event(VOICE_EVENT))
     }
   }
@@ -107,12 +142,18 @@ function listen() {
     over = true
     window.clearTimeout(retry)
     release()
-    set({ state: 'off', heard: null })
+    set({ state: 'off', heard: null, ...noSound })
   }
 }
 
 export function useListening(on: boolean) {
-  useEffect(() => (on ? listen() : undefined), [on])
+  const chosen = useVoice((s) => s.chosen)
+  useEffect(() => (on ? listen() : undefined), [on, chosen])
+}
+
+export function chooseMicrophone(id: string) {
+  window.localStorage.setItem(CHOSEN, id)
+  set({ chosen: id })
 }
 
 /** Asks for the microphone while the person is there to answer, then lets go of it. */

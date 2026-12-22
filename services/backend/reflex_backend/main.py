@@ -231,7 +231,9 @@ def create_app(
                 for heard in await run_in_threadpool(listener.feed, pcm):
                     # When it was said, so that a slow computer can't rate a card shown since.
                     ago = listener.milliseconds_since(heard["start"])
-                    await socket.send_json({"command": heard["command"], "text": heard["text"], "ago": ago})
+                    await socket.send_json(
+                        {"command": heard["command"], "text": heard["text"], "ignored": heard.get("ignored"), "ago": ago}
+                    )
         except WebSocketDisconnect:
             pass
 

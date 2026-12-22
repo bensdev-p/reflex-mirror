@@ -78,7 +78,7 @@ Known limits: cards that ask you to type show only the answer, custom fonts stor
 | "End session" | Finishes early. The other cards stay due |
 | "Go home" | Back to Today. The review waits for you |
 
-Say the command by itself, with a short pause before and after. "Good" rates a card, "that sounds good" does not. The corner repeats each command it carried out. On a laptop, the panel beside the mirror also shows the last thing it heard, which helps when a word is missed.
+Say the command by itself, with a short pause before and after. "Good" rates a card, "that sounds good" does not. The corner repeats each command it carried out. On a laptop, the panel beside the mirror also shows which microphone is open, how loud it is, and the last thing it heard.
 
 The microphone is open only on Today, Review, during a review and on the summary after it. Speech is recognized on this computer and never recorded or sent anywhere. Reflex only turns sounds shorter than 2.5 seconds into text, and forgets that text straight away.
 
@@ -86,6 +86,8 @@ The microphone is open only on Today, Review, during a review and on the summary
 |---|---|
 | Microphone blocked | Click the icon beside the web address and allow the microphone. |
 | No microphone | Check that one is plugged in and chosen in Windows sound settings. |
+| No sound | Reflex has a microphone open but it is silent. In the panel beside the mirror, choose another one and check that the bar moves when you talk. If it doesn't, look at System, Sound, Input in Windows settings. |
+| Listening, but nothing happens | See what the panel says it heard. Steady loud noise can hide the pauses between words. |
 | Voice stopped | The backend isn't answering. Look at the Command Prompt window. |
 
 ## Try it without a mouse

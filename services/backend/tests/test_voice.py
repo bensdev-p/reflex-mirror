@@ -90,11 +90,17 @@ def test_other_commands_do_not_wait():
     assert hear((1, ""), (0.8, "show answer"), (0.4, "")) == ["show"]
 
 
-def test_long_speech_is_never_transcribed():
-    assert hear((1, ""), (4, ""), (1, "")) == []
+def test_long_speech_is_reported_once_and_never_transcribed():
     listener = Listener(FakeDetector(), lambda _: pytest.fail("transcribed a conversation"))
-    listener.feed(np.full(4 * RATE, 8000, dtype="<i2").tobytes())
-    assert listener.feed(np.zeros(RATE, dtype="<i2").tobytes()) == []
+    heard = listener.feed(np.full(6 * RATE, 8000, dtype="<i2").tobytes())
+    heard += listener.feed(np.zeros(RATE, dtype="<i2").tobytes())
+    assert [(h["text"], h["ignored"]) for h in heard] == [("", "long")]
+
+
+def test_a_sound_without_words_is_reported_as_noise():
+    listener = Listener(FakeDetector(), lambda _: "")
+    listener.feed(np.full(RATE // 2, 8000, dtype="<i2").tobytes())
+    assert [h["ignored"] for h in listener.feed(np.zeros(RATE, dtype="<i2").tobytes())] == ["noise"]
 
 
 class ReadyModel(VoiceModel):

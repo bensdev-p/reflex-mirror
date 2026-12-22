@@ -11,7 +11,8 @@ const steps = {
 }
 
 export function Settings() {
-  const voice = useVoice()
+  const voiceState = useVoice((s) => s.state)
+  const voiceModel = useVoice((s) => s.model)
   const settings = useStore((s) => s.settings)
   const online = useStore((s) => s.backendOnline)
   const live = settings.cards === 'anki'
@@ -56,7 +57,7 @@ export function Settings() {
         />
         <Switch
           label="Voice commands"
-          detail={voiceDetail(online, settings.voice, voice.state, voice.model)}
+          detail={voiceDetail(online, settings.voice, voiceState, voiceModel)}
           disabled={!online}
           on={settings.voice}
           onChange={(on) => {

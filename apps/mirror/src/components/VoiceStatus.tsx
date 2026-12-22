@@ -25,7 +25,9 @@ const problems = { blocked: 'Microphone blocked', noMicrophone: 'No microphone',
 
 /** Always on screen while the microphone is open. It repeats each command, so a mistake is easy to see. */
 export function VoiceStatus() {
-  const { state, heard } = useVoice()
+  const state = useVoice((s) => s.state)
+  const heard = useVoice((s) => s.heard)
+  const silent = useVoice((s) => s.silent)
   const [recent, setRecent] = useState(false)
 
   useEffect(() => {
@@ -38,7 +40,7 @@ export function VoiceStatus() {
   if (state === 'off') return null
   const command = recent ? heard?.command : null
   const color = command && (ratingStyles.find((r) => r.rating === command)?.color ?? 'bg-paper')
-  const problem = state in problems ? problems[state as keyof typeof problems] : null
+  const problem = state in problems ? problems[state as keyof typeof problems] : silent ? 'No sound' : null
   return (
     <p
       role="status"
