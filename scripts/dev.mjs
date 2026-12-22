@@ -44,8 +44,23 @@ function prepareBackend() {
   return true
 }
 
+/** Voice commands are optional, so a computer that can't install them still runs everything else. */
+function prepareVoice() {
+  const stamp = join(venv, 'installed-voice')
+  const wanted = readFileSync(join(backend, 'requirements-voice.txt'), 'utf8')
+  if (existsSync(stamp) && readFileSync(stamp, 'utf8') === wanted) return
+  console.log('Setting up voice commands.')
+  if (run(venvPython, ['-m', 'pip', 'install', '--disable-pip-version-check', '-q', '--only-binary', ':all:', '-r', 'requirements-voice.txt'])) {
+    writeFileSync(stamp, wanted)
+  } else {
+    console.error('Voice commands could not be installed. Everything else still works.')
+  }
+}
+
 if (testing) {
-  process.exit(prepareBackend() && run(venvPython, ['-m', 'pytest', '-q']) ? 0 : 1)
+  if (!prepareBackend()) process.exit(1)
+  prepareVoice()
+  process.exit(run(venvPython, ['-m', 'pytest', '-q']) ? 0 : 1)
 }
 
 const vite = join(root, 'node_modules', 'vite', 'bin', 'vite.js')
@@ -69,6 +84,7 @@ process.on('SIGTERM', () => stop(0))
 
 if (!webOnly) {
   if (prepareBackend()) {
+    prepareVoice()
     const api = start(
       venvPython,
       ['-m', 'uvicorn', 'reflex_backend.main:create_app', '--factory', '--host', '127.0.0.1', '--port', '8000', '--reload', '--reload-dir', 'reflex_backend', '--log-level', 'warning'],

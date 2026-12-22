@@ -141,6 +141,14 @@ export function rateCard(rating: Rating) {
   }
 }
 
+/** Stops early and keeps what was done. */
+export function endSession() {
+  const current = get().session
+  if (!current) return
+  set({ session: null, summary: { cards: current.done, ms: session.studied(current, Date.now()) } })
+  navigate(current.log.length > 0 ? 'review/complete' : 'home')
+}
+
 export function undoRating() {
   const current = get().session
   if (!current) return

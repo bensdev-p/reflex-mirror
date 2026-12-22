@@ -160,6 +160,14 @@ export function resumeAnki() {
 
 export const playAnkiAudio = () => void ankiApi.playAudio().catch(() => undefined)
 
+/** Stops early. The rest of the cards stay due in Anki. */
+export function endAnki() {
+  const { busy, review } = get()
+  if (busy || !review) return
+  finish()
+  if (review.reviewed === 0) navigate('home')
+}
+
 function finish() {
   const { review } = get()
   useStore.setState({ summary: { cards: review?.reviewed ?? 0, ms: clock.studied(get(), Date.now()) } })

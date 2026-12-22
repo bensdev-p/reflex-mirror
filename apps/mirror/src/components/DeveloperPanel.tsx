@@ -1,4 +1,5 @@
 import { navigate, useStore, type Fault } from '../lib/store'
+import { useVoice } from '../lib/voice'
 
 const jumps = [
   ['Ambient', 'ambient'],
@@ -62,6 +63,7 @@ export function DeveloperPanel({ actualSize, onToggleSize }: { actualSize: boole
           ))}
         </div>
       </section>
+      <VoiceTest />
       <section>
         <h2>Remote control keys</h2>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
@@ -90,6 +92,24 @@ export function DeveloperPanel({ actualSize, onToggleSize }: { actualSize: boole
         ))}
       </section>
     </aside>
+  )
+}
+
+/** Shows what was heard, to tell a missed word from a wrong one. Nothing here is kept. */
+function VoiceTest() {
+  const { state, heard } = useVoice()
+  if (state === 'off') return null
+  return (
+    <section>
+      <h2>Last thing heard</h2>
+      {heard ? (
+        <p>
+          “{heard.text}” <span className={heard.command ? 'text-mint' : 'text-muted'}>{heard.command ? 'done' : 'ignored'}</span>
+        </p>
+      ) : (
+        <p className="text-muted">Nothing yet</p>
+      )}
+    </section>
   )
 }
 

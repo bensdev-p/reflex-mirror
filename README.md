@@ -2,7 +2,7 @@
 
 A study mirror: hands-free Anki reviews, a practice patient, daily medical games and a quiet dashboard on a 1080 x 1920 portrait display.
 
-Everything runs on your own computer. It starts with made-up cards, and can review real ones through Anki. The weather, calendar and patient are still made up, and nothing uses the microphone or the camera.
+Everything runs on your own computer. It starts with made-up cards, and can review real ones through Anki. The weather, calendar and patient are still made up, and nothing uses the camera. The microphone stays off unless you switch on voice commands.
 
 ## Run it on Windows
 
@@ -60,6 +60,33 @@ Keep Anki running while you review. It can stay behind other windows.
 | Anki didn't let Reflex in | AnkiConnect has an API key. Run `set REFLEX_ANKI_KEY=your-key` before `npm run dev`. |
 
 Known limits: cards that ask you to type show only the answer, custom fonts stored in a deck are not loaded, and syncing is not built yet.
+
+## Use your voice
+
+1. Open Settings (hold the logo) and switch on **Voice commands**.
+2. Allow the microphone when the browser asks. The first time, Reflex also downloads its speech recognizer (58 MB).
+3. Go to Today or Review and wait for **Listening** in the top right corner.
+
+| Say | What happens |
+|---|---|
+| "Start reviewing" | Starts or continues a review, from Today or Review |
+| "Show answer" | Turns the card over |
+| "Again", "Hard", "Good", "Easy" | Rates the card, once the answer is showing |
+| "Scroll down" | Moves down a long Anki card |
+| "Undo" | Takes back the last rating |
+| "Pause", "Resume" | Stops and continues the clock |
+| "End session" | Finishes early. The other cards stay due |
+| "Go home" | Back to Today. The review waits for you |
+
+Say the command by itself, with a short pause before and after. "Good" rates a card, "that sounds good" does not. The corner repeats each command it carried out. On a laptop, the panel beside the mirror also shows the last thing it heard, which helps when a word is missed.
+
+The microphone is open only on Today, Review, during a review and on the summary after it. Speech is recognized on this computer and never recorded or sent anywhere. Reflex only turns sounds shorter than 2.5 seconds into text, and forgets that text straight away.
+
+| What the mirror says | What to do |
+|---|---|
+| Microphone blocked | Click the icon beside the web address and allow the microphone. |
+| No microphone | Check that one is plugged in and chosen in Windows sound settings. |
+| Voice stopped | The backend isn't answering. Look at the Command Prompt window. |
 
 ## Try it without a mouse
 

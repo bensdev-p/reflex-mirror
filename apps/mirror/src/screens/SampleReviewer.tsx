@@ -5,7 +5,7 @@ import { MainButton } from '../components/ui'
 import { useNow } from '../lib/clock'
 import { useReviewControls } from '../lib/reviewControls'
 import { isFinished, isPaused, pause, resume, reveal, studied } from '../lib/session'
-import { navigate, rateCard, undoRating, updateSession, useStore } from '../lib/store'
+import { endSession, navigate, rateCard, undoRating, updateSession, useStore } from '../lib/store'
 import { ReviewProblem } from './ReviewProblem'
 
 export function SampleReviewer() {
@@ -36,6 +36,7 @@ export function SampleReviewer() {
     onRate: rateCard,
     onUndo: undoRating,
     onTogglePause: togglePause,
+    onEnd: endSession,
   })
 
   if (!active) return null

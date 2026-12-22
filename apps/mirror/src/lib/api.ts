@@ -29,6 +29,7 @@ export interface Settings {
   cards: 'sample' | 'anki'
   cardColors: 'mirror' | 'deck'
   cardZoom: number
+  voice: boolean
 }
 
 export interface AnkiStatus {
@@ -57,6 +58,12 @@ export interface AnkiReview {
   card: AnkiCard | null
 }
 
+export interface VoiceModel {
+  state: 'unsupported' | 'missing' | 'downloading' | 'failed' | 'ready'
+  progress: number
+  message: string
+}
+
 export const defaultSettings: Settings = {
   goal: 100,
   ambientAfterSeconds: 120,
@@ -65,6 +72,7 @@ export const defaultSettings: Settings = {
   cards: 'sample',
   cardColors: 'mirror',
   cardZoom: 2.2,
+  voice: false,
 }
 
 /** Built-in sample data, so the interface can be developed without the backend. */
@@ -118,6 +126,8 @@ export const api = {
   addReview: (review: ReviewEntry) =>
     request<void>('reviews', { method: 'POST', body: JSON.stringify(review) }),
   undoReview: (id: string) => request<void>(`reviews/${id}`, { method: 'DELETE' }),
+  voice: () => request<VoiceModel>('voice'),
+  downloadVoice: () => request<VoiceModel>('voice/download', { method: 'POST' }),
 }
 
 const post = <T,>(path: string, body?: object) =>

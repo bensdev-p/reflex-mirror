@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { CardFrame } from '../card/CardFrame'
 import { ratingStyles, ReviewFrame } from '../components/ReviewFrame'
 import { MainButton } from '../components/ui'
-import { catchUp, isFresh, pauseAnki, rateAnki, resumeAnki, revealAnki, undoAnki, useAnki } from '../lib/ankiReview'
+import { catchUp, endAnki, isFresh, pauseAnki, rateAnki, resumeAnki, revealAnki, undoAnki, useAnki } from '../lib/ankiReview'
 import { useNow } from '../lib/clock'
 import { ankiProblem } from '../lib/decks'
 import { useReviewControls } from '../lib/reviewControls'
@@ -46,6 +46,7 @@ export function AnkiReviewer() {
     onRate: (rating) => void rateAnki(rating),
     onUndo: () => void undoAnki(),
     onTogglePause: togglePause,
+    onEnd: endAnki,
     onScroll: scroll,
   })
   const onMore = useCallback((value: boolean) => setMore(value), [])
