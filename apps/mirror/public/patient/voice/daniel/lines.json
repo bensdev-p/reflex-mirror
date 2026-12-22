@@ -1,0 +1,1086 @@
+{
+ "introduction": {
+  "text": "Nice to meet you. I'm Daniel.",
+  "audio": "introduction.mp3",
+  "words": [
+   "Nice",
+   "to",
+   "meet",
+   "you.",
+   "I'm",
+   "Daniel."
+  ],
+  "wtimes": [
+   0,
+   280,
+   440,
+   760,
+   1080,
+   1440
+  ],
+  "wdurations": [
+   280,
+   160,
+   320,
+   320,
+   355,
+   527
+  ]
+ },
+ "hello": {
+  "text": "Hi. My right shoulder has been bothering me for about three weeks.",
+  "audio": "hello.mp3",
+  "words": [
+   "Hi.",
+   "My",
+   "right",
+   "shoulder",
+   "has",
+   "been",
+   "bothering",
+   "me",
+   "for",
+   "about",
+   "three",
+   "weeks."
+  ],
+  "wtimes": [
+   0,
+   600,
+   960,
+   1280,
+   1760,
+   1960,
+   2200,
+   2720,
+   2920,
+   3120,
+   3480,
+   3800
+  ],
+  "wdurations": [
+   280,
+   280,
+   320,
+   480,
+   200,
+   240,
+   520,
+   200,
+   200,
+   360,
+   320,
+   491
+  ]
+ },
+ "location": {
+  "text": "It's my right shoulder, around the outside here.",
+  "audio": "location.mp3",
+  "words": [
+   "It's",
+   "my",
+   "right",
+   "shoulder,",
+   "around",
+   "the",
+   "outside",
+   "here."
+  ],
+  "wtimes": [
+   0,
+   200,
+   440,
+   720,
+   1200,
+   1520,
+   1680,
+   2280
+  ],
+  "wdurations": [
+   200,
+   240,
+   280,
+   480,
+   320,
+   160,
+   600,
+   267
+  ]
+ },
+ "onset": {
+  "text": "It started after I painted my kitchen ceiling. Nothing popped, it just got sore.",
+  "audio": "onset.mp3",
+  "words": [
+   "It",
+   "started",
+   "after",
+   "I",
+   "painted",
+   "my",
+   "kitchen",
+   "ceiling.",
+   "Nothing",
+   "popped,",
+   "it",
+   "just",
+   "got",
+   "sore."
+  ],
+  "wtimes": [
+   0,
+   120,
+   600,
+   920,
+   1080,
+   1520,
+   1760,
+   2200,
+   2800,
+   3200,
+   3600,
+   3760,
+   4000,
+   4280
+  ],
+  "wdurations": [
+   120,
+   480,
+   320,
+   160,
+   440,
+   240,
+   440,
+   600,
+   400,
+   400,
+   160,
+   240,
+   280,
+   394
+  ]
+ },
+ "duration": {
+  "text": "About three weeks now. It comes and goes.",
+  "audio": "duration.mp3",
+  "words": [
+   "About",
+   "three",
+   "weeks",
+   "now.",
+   "It",
+   "comes",
+   "and",
+   "goes."
+  ],
+  "wtimes": [
+   0,
+   280,
+   560,
+   960,
+   1320,
+   1560,
+   1960,
+   2200
+  ],
+  "wdurations": [
+   280,
+   280,
+   400,
+   355,
+   240,
+   400,
+   240,
+   430
+  ]
+ },
+ "overhead": {
+  "text": "It hurts when I reach overhead.",
+  "audio": "overhead.mp3",
+  "words": [
+   "It",
+   "hurts",
+   "when",
+   "I",
+   "reach",
+   "overhead."
+  ],
+  "wtimes": [
+   0,
+   200,
+   520,
+   680,
+   840,
+   1160
+  ],
+  "wdurations": [
+   200,
+   320,
+   160,
+   160,
+   320,
+   552
+  ]
+ },
+ "relieving": {
+  "text": "Resting it helps. It's fine if I keep my arm down.",
+  "audio": "relieving.mp3",
+  "words": [
+   "Resting",
+   "it",
+   "helps.",
+   "It's",
+   "fine",
+   "if",
+   "I",
+   "keep",
+   "my",
+   "arm",
+   "down."
+  ],
+  "wtimes": [
+   0,
+   280,
+   560,
+   1120,
+   1440,
+   1800,
+   1920,
+   2120,
+   2400,
+   2640,
+   3000
+  ],
+  "wdurations": [
+   280,
+   280,
+   505,
+   320,
+   360,
+   120,
+   200,
+   280,
+   240,
+   355,
+   263
+  ]
+ },
+ "quality": {
+  "text": "It's a dull ache, and it gets sharp when I lift my arm.",
+  "audio": "quality.mp3",
+  "words": [
+   "It's",
+   "a",
+   "dull",
+   "ache,",
+   "and",
+   "it",
+   "gets",
+   "sharp",
+   "when",
+   "I",
+   "lift",
+   "my",
+   "arm."
+  ],
+  "wtimes": [
+   0,
+   160,
+   320,
+   640,
+   960,
+   1120,
+   1240,
+   1560,
+   1920,
+   2080,
+   2240,
+   2600,
+   2840
+  ],
+  "wdurations": [
+   160,
+   160,
+   320,
+   320,
+   160,
+   120,
+   320,
+   360,
+   160,
+   160,
+   360,
+   240,
+   285
+  ]
+ },
+ "severity": {
+  "text": "Maybe a six out of ten when I reach up. Barely a one when I rest.",
+  "audio": "severity.mp3",
+  "words": [
+   "Maybe",
+   "a",
+   "six",
+   "out",
+   "of",
+   "ten",
+   "when",
+   "I",
+   "reach",
+   "up.",
+   "Barely",
+   "a",
+   "one",
+   "when",
+   "I",
+   "rest."
+  ],
+  "wtimes": [
+   0,
+   280,
+   440,
+   760,
+   920,
+   1120,
+   1440,
+   1600,
+   1760,
+   2120,
+   2480,
+   2960,
+   3080,
+   3360,
+   3520,
+   3680
+  ],
+  "wdurations": [
+   280,
+   160,
+   320,
+   160,
+   200,
+   320,
+   160,
+   160,
+   360,
+   280,
+   480,
+   120,
+   280,
+   160,
+   160,
+   424
+  ]
+ },
+ "radiation": {
+  "text": "It goes a little way down my upper arm. Never past the elbow.",
+  "audio": "radiation.mp3",
+  "words": [
+   "It",
+   "goes",
+   "a",
+   "little",
+   "way",
+   "down",
+   "my",
+   "upper",
+   "arm.",
+   "Never",
+   "past",
+   "the",
+   "elbow."
+  ],
+  "wtimes": [
+   0,
+   80,
+   320,
+   440,
+   680,
+   960,
+   1240,
+   1440,
+   1760,
+   2160,
+   2560,
+   2880,
+   3080
+  ],
+  "wdurations": [
+   80,
+   240,
+   120,
+   240,
+   280,
+   280,
+   200,
+   320,
+   355,
+   400,
+   320,
+   200,
+   437
+  ]
+ },
+ "night": {
+  "text": "Yeah, if I roll onto that side it wakes me up.",
+  "audio": "night.mp3",
+  "words": [
+   "Yeah,",
+   "if",
+   "I",
+   "roll",
+   "onto",
+   "that",
+   "side",
+   "it",
+   "wakes",
+   "me",
+   "up."
+  ],
+  "wtimes": [
+   50,
+   280,
+   440,
+   600,
+   920,
+   1240,
+   1520,
+   1840,
+   2000,
+   2320,
+   2520
+  ],
+  "wdurations": [
+   230,
+   160,
+   160,
+   320,
+   320,
+   280,
+   320,
+   160,
+   320,
+   200,
+   167
+  ]
+ },
+ "numbness": {
+  "text": "No, no numbness or tingling.",
+  "audio": "numbness.mp3",
+  "words": [
+   "No,",
+   "no",
+   "numbness",
+   "or",
+   "tingling."
+  ],
+  "wtimes": [
+   0,
+   360,
+   600,
+   1160,
+   1320
+  ],
+  "wdurations": [
+   280,
+   240,
+   560,
+   160,
+   557
+  ]
+ },
+ "weakness": {
+  "text": "It doesn't feel weak. It just hurts to use it.",
+  "audio": "weakness.mp3",
+  "words": [
+   "It",
+   "doesn't",
+   "feel",
+   "weak.",
+   "It",
+   "just",
+   "hurts",
+   "to",
+   "use",
+   "it."
+  ],
+  "wtimes": [
+   0,
+   40,
+   440,
+   760,
+   1160,
+   1400,
+   1640,
+   2000,
+   2160,
+   2560
+  ],
+  "wdurations": [
+   40,
+   400,
+   320,
+   400,
+   240,
+   240,
+   360,
+   160,
+   355,
+   37
+  ]
+ },
+ "injury": {
+  "text": "No, I didn't fall or hit it.",
+  "audio": "injury.mp3",
+  "words": [
+   "No,",
+   "I",
+   "didn't",
+   "fall",
+   "or",
+   "hit",
+   "it."
+  ],
+  "wtimes": [
+   0,
+   280,
+   480,
+   840,
+   1120,
+   1320,
+   1640
+  ],
+  "wdurations": [
+   280,
+   200,
+   360,
+   280,
+   200,
+   320,
+   -2
+  ]
+ },
+ "before": {
+  "text": "No, I've never had trouble with it before.",
+  "audio": "before.mp3",
+  "words": [
+   "No,",
+   "I've",
+   "never",
+   "had",
+   "trouble",
+   "with",
+   "it",
+   "before."
+  ],
+  "wtimes": [
+   0,
+   280,
+   600,
+   880,
+   1120,
+   1560,
+   1720,
+   1920
+  ],
+  "wdurations": [
+   280,
+   320,
+   280,
+   240,
+   440,
+   160,
+   200,
+   458
+  ]
+ },
+ "systemic": {
+  "text": "No, no fever, and my weight hasn't changed.",
+  "audio": "systemic.mp3",
+  "words": [
+   "No,",
+   "no",
+   "fever,",
+   "and",
+   "my",
+   "weight",
+   "hasn't",
+   "changed."
+  ],
+  "wtimes": [
+   0,
+   400,
+   680,
+   1240,
+   1440,
+   1640,
+   2000,
+   2440
+  ],
+  "wdurations": [
+   280,
+   280,
+   505,
+   200,
+   200,
+   360,
+   440,
+   551
+  ]
+ },
+ "neck": {
+  "text": "My neck feels fine.",
+  "audio": "neck.mp3",
+  "words": [
+   "My",
+   "neck",
+   "feels",
+   "fine."
+  ],
+  "wtimes": [
+   0,
+   160,
+   440,
+   840
+  ],
+  "wdurations": [
+   160,
+   280,
+   400,
+   430
+  ]
+ },
+ "medicines": {
+  "text": "Just some ibuprofen. It helps a bit.",
+  "audio": "medicines.mp3",
+  "words": [
+   "Just",
+   "some",
+   "ibuprofen.",
+   "It",
+   "helps",
+   "a",
+   "bit."
+  ],
+  "wtimes": [
+   0,
+   200,
+   800,
+   1400,
+   1600,
+   1960,
+   2160
+  ],
+  "wdurations": [
+   200,
+   430,
+   600,
+   200,
+   360,
+   200,
+   237
+  ]
+ },
+ "allergies": {
+  "text": "No allergies that I know of.",
+  "audio": "allergies.mp3",
+  "words": [
+   "No",
+   "allergies",
+   "that",
+   "I",
+   "know",
+   "of."
+  ],
+  "wtimes": [
+   0,
+   440,
+   880,
+   1040,
+   1240,
+   1520
+  ],
+  "wdurations": [
+   280,
+   440,
+   160,
+   200,
+   280,
+   85
+  ]
+ },
+ "conditions": {
+  "text": "No, I'm pretty healthy otherwise.",
+  "audio": "conditions.mp3",
+  "words": [
+   "No,",
+   "I'm",
+   "pretty",
+   "healthy",
+   "otherwise."
+  ],
+  "wtimes": [
+   0,
+   280,
+   640,
+   920,
+   1320
+  ],
+  "wdurations": [
+   280,
+   355,
+   280,
+   400,
+   690
+  ]
+ },
+ "work": {
+  "text": "I stock shelves, so I'm reaching up all day.",
+  "audio": "work.mp3",
+  "words": [
+   "I",
+   "stock",
+   "shelves,",
+   "so",
+   "I'm",
+   "reaching",
+   "up",
+   "all",
+   "day."
+  ],
+  "wtimes": [
+   0,
+   120,
+   520,
+   1080,
+   1240,
+   1480,
+   1840,
+   2040,
+   2320
+  ],
+  "wdurations": [
+   120,
+   400,
+   560,
+   160,
+   240,
+   360,
+   200,
+   280,
+   251
+  ]
+ },
+ "worried": {
+  "text": "I'm a little worried I tore something. I need my arm for work.",
+  "audio": "worried.mp3",
+  "words": [
+   "I'm",
+   "a",
+   "little",
+   "worried",
+   "I",
+   "tore",
+   "something.",
+   "I",
+   "need",
+   "my",
+   "arm",
+   "for",
+   "work."
+  ],
+  "wtimes": [
+   0,
+   160,
+   240,
+   520,
+   920,
+   1120,
+   1480,
+   1960,
+   2160,
+   2480,
+   2720,
+   3000,
+   3320
+  ],
+  "wdurations": [
+   160,
+   80,
+   280,
+   400,
+   200,
+   360,
+   480,
+   200,
+   320,
+   240,
+   280,
+   320,
+   271
+  ]
+ },
+ "thanks": {
+  "text": "Thank you. I appreciate it.",
+  "audio": "thanks.mp3",
+  "words": [
+   "Thank",
+   "you.",
+   "I",
+   "appreciate",
+   "it."
+  ],
+  "wtimes": [
+   0,
+   360,
+   760,
+   1040,
+   1840
+  ],
+  "wdurations": [
+   360,
+   355,
+   205,
+   800,
+   68
+  ]
+ },
+ "okay": {
+  "text": "Okay.",
+  "audio": "okay.mp3",
+  "words": [
+   "Okay."
+  ],
+  "wtimes": [
+   50
+  ],
+  "wdurations": [
+   430
+  ]
+ },
+ "arc": {
+  "text": "Ow. It hurts right about there.",
+  "audio": "arc.mp3",
+  "words": [
+   "Ow.",
+   "It",
+   "hurts",
+   "right",
+   "about",
+   "there."
+  ],
+  "wtimes": [
+   50,
+   480,
+   840,
+   1280,
+   1520,
+   1880
+  ],
+  "wdurations": [
+   280,
+   280,
+   440,
+   240,
+   360,
+   251
+  ]
+ },
+ "eases": {
+  "text": "Huh. It eases off up here.",
+  "audio": "eases.mp3",
+  "words": [
+   "Huh.",
+   "It",
+   "eases",
+   "off",
+   "up",
+   "here."
+  ],
+  "wtimes": [
+   0,
+   520,
+   880,
+   1240,
+   1520,
+   1680
+  ],
+  "wdurations": [
+   355,
+   280,
+   360,
+   280,
+   160,
+   329
+  ]
+ },
+ "painless": {
+  "text": "That one doesn't hurt.",
+  "audio": "painless.mp3",
+  "words": [
+   "That",
+   "one",
+   "doesn't",
+   "hurt."
+  ],
+  "wtimes": [
+   0,
+   200,
+   440,
+   880
+  ],
+  "wdurations": [
+   200,
+   240,
+   440,
+   315
+  ]
+ },
+ "stopped": {
+  "text": "There. That's where it starts to hurt.",
+  "audio": "stopped.mp3",
+  "words": [
+   "There.",
+   "That's",
+   "where",
+   "it",
+   "starts",
+   "to",
+   "hurt."
+  ],
+  "wtimes": [
+   0,
+   520,
+   960,
+   1160,
+   1320,
+   1680,
+   1880
+  ],
+  "wdurations": [
+   505,
+   440,
+   200,
+   160,
+   360,
+   200,
+   277
+  ]
+ },
+ "unsure": {
+  "text": "Sorry, could you say that another way?",
+  "audio": "unsure.mp3",
+  "words": [
+   "Sorry,",
+   "could",
+   "you",
+   "say",
+   "that",
+   "another",
+   "way?"
+  ],
+  "wtimes": [
+   0,
+   560,
+   720,
+   920,
+   1160,
+   1400,
+   1840
+  ],
+  "wdurations": [
+   505,
+   160,
+   200,
+   240,
+   240,
+   440,
+   219
+  ]
+ },
+ "stiffness": {
+  "text": "No, it isn't stiff. It moves fine, it just hurts partway up.",
+  "audio": "stiffness.mp3",
+  "words": [
+   "No,",
+   "it",
+   "isn't",
+   "stiff.",
+   "It",
+   "moves",
+   "fine,",
+   "it",
+   "just",
+   "hurts",
+   "partway",
+   "up."
+  ],
+  "wtimes": [
+   0,
+   320,
+   480,
+   840,
+   1280,
+   1520,
+   1920,
+   2320,
+   2480,
+   2720,
+   3240,
+   3760
+  ],
+  "wdurations": [
+   280,
+   160,
+   360,
+   440,
+   240,
+   400,
+   400,
+   160,
+   240,
+   505,
+   520,
+   146
+  ]
+ },
+ "daily": {
+  "text": "Putting things on a high shelf is the worst part.",
+  "audio": "daily.mp3",
+  "words": [
+   "Putting",
+   "things",
+   "on",
+   "a",
+   "high",
+   "shelf",
+   "is",
+   "the",
+   "worst",
+   "part."
+  ],
+  "wtimes": [
+   0,
+   280,
+   640,
+   800,
+   960,
+   1240,
+   1720,
+   1920,
+   2080,
+   2520
+  ],
+  "wdurations": [
+   280,
+   360,
+   160,
+   160,
+   280,
+   480,
+   200,
+   160,
+   440,
+   176
+  ]
+ }
+}

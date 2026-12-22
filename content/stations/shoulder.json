@@ -1,0 +1,18 @@
+{
+  "diagnoses": [
+    { "id": "rotator-cuff", "label": "Rotator cuff tendon pain" },
+    { "id": "frozen-shoulder", "label": "Frozen shoulder" },
+    { "id": "arthritis", "label": "Shoulder arthritis" },
+    { "id": "neck", "label": "Nerve pain from the neck" }
+  ],
+  "rubric": [
+    { "any": ["introduction"], "done": "Introduced yourself", "tip": "Start by saying who you are and what you will do." },
+    { "any": ["onset", "duration"], "done": "Asked when and how it started", "tip": "Ask when the pain began and what was happening." },
+    { "any": ["aggravating", "relieving"], "done": "Asked what changes the pain", "tip": "Ask what makes the pain worse and what helps." },
+    { "any": ["stiffness"], "done": "Asked about stiffness", "tip": "Ask if the shoulder is stiff, not only if it hurts." },
+    { "any": ["numbness", "weakness"], "done": "Screened for nerve symptoms", "tip": "Ask about numbness and weakness." },
+    { "any": ["daily", "work", "night"], "done": "Asked how it affects daily life", "tip": "Ask about sleep, work and everyday tasks." },
+    { "any": ["compare"], "done": "Lifted both arms to compare", "tip": "Compare the painful side with the other side." },
+    { "any": ["external_rotation"], "done": "Checked turning outward", "tip": "With the elbows bent, ask the patient to turn both arms outward." }
+  ]
+}

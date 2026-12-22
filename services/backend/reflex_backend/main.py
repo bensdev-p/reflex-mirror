@@ -224,14 +224,14 @@ def create_app(
         return voice.status()
 
     @app.websocket("/api/voice/listen")
-    async def listen(socket: WebSocket) -> None:
+    async def listen(socket: WebSocket, conversation: bool = False) -> None:
         # The check above covers ordinary requests only. Browsers always send an origin here.
         if urlsplit(socket.headers.get("origin", "")).hostname not in LOCAL_HOSTS:
             return await socket.close(1008)
         if voice.status()["state"] != "ready":
             return await socket.close(1013)
         await socket.accept()
-        listener = await run_in_threadpool(voice.listener)
+        listener = await run_in_threadpool(voice.listener, conversation)
         await socket.send_json({"ready": True})
         try:
             while True:

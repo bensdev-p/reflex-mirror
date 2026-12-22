@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { create } from 'zustand'
 import { api, type VoiceModel } from './api'
 import { dispatch } from './remote'
+import { hearSpeech } from './speech'
 import { useStore } from './store'
 import { actionFor, type Command } from './voiceRules'
 
@@ -14,6 +15,8 @@ interface Heard {
   text: string
   /** Null when it wasn't a command, or did nothing here. */
   command: Command | null
+  /** True when the patient reacted to it. */
+  answered?: boolean
   /** Why it wasn't turned into text. */
   ignored?: 'long' | 'noise'
 }
@@ -66,8 +69,15 @@ const openMicrophone = () =>
 const microphoneProblem = (error: unknown): VoiceState =>
   (error as DOMException).name === 'NotAllowedError' ? 'blocked' : 'noMicrophone'
 
+let patientSpeaking = false
+
+/** While the patient talks, silence is sent instead of the microphone. Otherwise he would answer himself. */
+export const setPatientSpeaking = (speaking: boolean) => {
+  patientSpeaking = speaking
+}
+
 /** Listens until the returned function is called, which also turns the microphone off. */
-function listen() {
+function listen(conversation: boolean) {
   let over = false
   let microphone: MediaStream | undefined
   let audio: AudioContext | undefined
@@ -113,14 +123,16 @@ function listen() {
     const worklet = new AudioWorkletNode(context, 'microphone', { numberOfOutputs: 0 })
     context.createMediaStreamSource(mic).connect(worklet)
 
-    const connection = new WebSocket(`${window.location.origin.replace(/^http/, 'ws')}/api/voice/listen`)
+    const connection = new WebSocket(
+      `${window.location.origin.replace(/^http/, 'ws')}/api/voice/listen${conversation ? '?conversation=true' : ''}`,
+    )
     socket = connection
     let lastSound = Date.now()
     worklet.port.onmessage = ({ data }) => {
       const level = new Int16Array(data).reduce((most, sample) => Math.max(most, Math.abs(sample)), 0) / 32768
       if (level > SILENCE) lastSound = Date.now()
       set({ level, silent: Date.now() - lastSound > SILENT_MS })
-      if (connection.readyState === WebSocket.OPEN) connection.send(data)
+      if (connection.readyState === WebSocket.OPEN) connection.send(patientSpeaking ? new ArrayBuffer(data.byteLength) : data)
     }
     connection.onclose = () => {
       if (socket === connection) fail('stopped')
@@ -131,7 +143,8 @@ function listen() {
       const command: Command | null = message.command
       const action = command ? actionFor(command, useStore.getState().route) : undefined
       const used = action !== undefined && dispatch(action, Date.now() - message.ago)
-      set({ heard: { text: message.text, command: used ? message.command : null, ignored: message.ignored } })
+      const answered = conversation && !used && !!message.text && hearSpeech(message.text, true)
+      set({ heard: { text: message.text, command: used ? message.command : null, answered, ignored: message.ignored } })
       if (used) window.dispatchEvent(new Event(VOICE_EVENT))
     }
   }
@@ -146,9 +159,9 @@ function listen() {
   }
 }
 
-export function useListening(on: boolean) {
+export function useListening(on: boolean, conversation: boolean) {
   const chosen = useVoice((s) => s.chosen)
-  useEffect(() => (on ? listen() : undefined), [on, chosen])
+  useEffect(() => (on ? listen(conversation) : undefined), [on, conversation, chosen])
 }
 
 export function chooseMicrophone(id: string) {
@@ -193,11 +206,11 @@ export function useVoiceModel(wanted: boolean, online: boolean) {
 
 export function voiceDetail(online: boolean, on: boolean, state: VoiceState, model: VoiceModel | null) {
   if (!online) return 'Needs the backend running'
-  if (!on) return 'Uses the microphone during reviews'
+  if (!on) return 'Uses the microphone in reviews and with patients'
   if (model?.state === 'unsupported') return "Couldn't be installed on this computer"
   if (model?.state === 'downloading') return `Downloading once, ${Math.round(model.progress * 100)}%`
   if (model?.state === 'failed') return `${model.message} Switch off and on to retry.`
   if (state === 'blocked') return 'Allow the microphone beside the web address'
   if (state === 'noMicrophone') return 'No microphone found'
-  return 'Listens on Today and Review only'
+  return 'Listens on Today, in reviews and with patients'
 }

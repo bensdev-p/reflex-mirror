@@ -69,10 +69,10 @@ class FakeDetector:
         self.found.pop(0)
 
 
-def hear(*parts):
+def hear(*parts, conversation=False):
     """Plays (seconds, words) pairs. No words means silence."""
     words = [text for _, text in parts if text]
-    listener = Listener(FakeDetector(), lambda _: words.pop(0))
+    listener = Listener(FakeDetector(), lambda _: words.pop(0), conversation)
     heard = []
     for seconds, text in parts:
         level = 8000 if text else 0
@@ -97,6 +97,11 @@ def test_long_speech_is_reported_once_and_never_transcribed():
     assert [(h["text"], h["ignored"]) for h in heard] == [("", "long")]
 
 
+def test_a_conversation_hears_long_sentences_and_never_rates():
+    assert hear((1, ""), (6, "where does it hurt"), (1, ""), conversation=True) == [None]
+    assert hear((1, ""), (0.4, "good"), (1, ""), conversation=True) == [None]
+
+
 def test_a_sound_without_words_is_reported_as_noise():
     listener = Listener(FakeDetector(), lambda _: "")
     listener.feed(np.full(RATE // 2, 8000, dtype="<i2").tobytes())
@@ -107,7 +112,7 @@ class ReadyModel(VoiceModel):
     def status(self):
         return {"state": "ready", "progress": 0, "message": ""}
 
-    def listener(self):
+    def listener(self, conversation=False):
         return Listener(FakeDetector(), lambda _: "show answer")
 
 

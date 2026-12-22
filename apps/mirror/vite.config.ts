@@ -8,6 +8,10 @@ const repoRoot = fileURLToPath(new URL('../..', import.meta.url))
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: { alias: { '@content': `${repoRoot}/content` } },
+  // TalkingHead loads some of its own files by relative address, so development must not repackage it.
+  optimizeDeps: { exclude: ['@met4citizen/talkinghead'] },
+  // The 3D patient is one big file, loaded only when the exam room opens.
+  build: { chunkSizeWarningLimit: 2500 },
   server: {
     host: '127.0.0.1',
     port: 5173,

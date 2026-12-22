@@ -1,7 +1,19 @@
 import type { Action } from './remote'
 
 /** What the backend can hear. Keep in step with `voice_commands.py`. */
-export type Command = 'show' | 'again' | 'hard' | 'good' | 'easy' | 'undo' | 'pause' | 'resume' | 'start' | 'end' | 'home' | 'scroll'
+export type Command =
+  | 'show'
+  | 'again'
+  | 'hard'
+  | 'good'
+  | 'easy'
+  | 'undo'
+  | 'pause'
+  | 'resume'
+  | 'start'
+  | 'end'
+  | 'home'
+  | 'scroll'
 
 const START = { start: 'start', resume: 'start' } as const
 const HOME = { home: 'home' } as const
@@ -25,7 +37,11 @@ const commands: Record<string, Partial<Record<Command, Action>>> = {
     scroll: 'up',
   },
   'review/complete': HOME,
+  'practice/room': HOME,
 }
+
+/** Here whole sentences go to the patient, instead of only commands. */
+export const conversesOn = (route: string) => route === 'practice/room'
 
 export const listensOn = (route: string) => route in commands
 

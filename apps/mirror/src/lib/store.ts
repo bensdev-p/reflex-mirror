@@ -10,6 +10,7 @@ import {
   type Weather,
 } from './api'
 import * as session from './session'
+import { stationById, stations } from './stations'
 import type { Card, Rating, Session } from './session'
 
 export type Fault = 'weather' | 'anki' | 'patient'
@@ -29,8 +30,11 @@ interface State {
   session: Session | null
   /** The last finished review, for the summary screen. */
   summary: { cards: number; ms: number } | null
-  /** Question ids asked at the current practice station. */
+  /** The patient being seen, and what was asked and examined so far. */
+  station: string
   asked: string[]
+  /** What the student thinks it is. */
+  diagnosis: string | null
   /** Failures switched on from the developer panel. */
   faults: Record<Fault, boolean>
   roomPreview: boolean
@@ -46,7 +50,9 @@ export const useStore = create<State>(() => ({
   settings: defaultSettings,
   session: null,
   summary: null,
+  station: stations[0].id,
   asked: [],
+  diagnosis: null,
   faults: { weather: false, anki: false, patient: false },
   roomPreview: true,
 }))
@@ -74,8 +80,7 @@ export async function loadServices() {
     api.progress(),
     api.settings(),
   ])
-  const value = <T,>(result: PromiseSettledResult<T>) =>
-    result.status === 'fulfilled' ? result.value : null
+  const value = <T>(result: PromiseSettledResult<T>) => (result.status === 'fulfilled' ? result.value : null)
   set({
     backendOnline: true,
     started: true,
@@ -112,11 +117,7 @@ const reportFailure = (error: unknown) => console.error('The backend request fai
 export const addToProgress = (amount: number) =>
   set(({ progress }) => ({ progress: { ...progress, completed: progress.completed + amount } }))
 
-export function beginReview(
-  label: string,
-  cards: Card[],
-  options?: { limit?: number; limitMs?: number },
-) {
+export function beginReview(label: string, cards: Card[], options?: { limit?: number; limitMs?: number }) {
   set({ session: session.startSession(label, cards, Date.now(), options) })
   navigate('review/session')
 }
@@ -159,10 +160,16 @@ export function undoRating() {
   if (get().backendOnline) api.undoReview(removed.id).catch(reportFailure)
 }
 
-export const askQuestion = (id: string) =>
-  set(({ asked }) => ({ asked: asked.includes(id) ? asked : [...asked, id] }))
+export const addToVisit = (done: string[]) => set(({ asked }) => ({ asked: [...new Set([...asked, ...done])] }))
 
-export function enterRoom() {
-  set({ asked: [] })
+export function enterRoom(station: string) {
+  set({ station, asked: [], diagnosis: null })
   navigate('practice/room')
 }
+
+export function diagnose(diagnosis: string) {
+  set({ diagnosis })
+  navigate('practice/feedback')
+}
+
+export const useStation = () => stationById(useStore((s) => s.station))

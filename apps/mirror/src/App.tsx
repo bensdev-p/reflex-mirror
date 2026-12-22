@@ -8,9 +8,10 @@ import { VoiceStatus } from './components/VoiceStatus'
 import { useIdle } from './lib/idle'
 import { dispatch, listenToKeyboard, moveFocus, useRemote } from './lib/remote'
 import { stepAway } from './lib/ankiReview'
+import { stations } from './lib/stations'
 import { loadServices, navigate, useStore } from './lib/store'
 import { useListening, useVoice, useVoiceModel } from './lib/voice'
-import { listensOn } from './lib/voiceRules'
+import { conversesOn, listensOn } from './lib/voiceRules'
 import { Ambient } from './screens/Ambient'
 import { DailyDifferential } from './screens/DailyDifferential'
 import { ExternalGame } from './screens/ExternalGame'
@@ -23,6 +24,7 @@ import { ReviewStart } from './screens/ReviewStart'
 import { Room } from './screens/Room'
 import { Settings } from './screens/Settings'
 import { StationBrief } from './screens/StationBrief'
+import { StationDiagnosis } from './screens/StationDiagnosis'
 import { StationFeedback } from './screens/StationFeedback'
 
 const screens: Record<string, ComponentType> = {
@@ -32,8 +34,9 @@ const screens: Record<string, ComponentType> = {
   'review/session': Reviewer,
   'review/complete': ReviewComplete,
   practice: PracticeList,
-  'practice/shoulder-pain': StationBrief,
+  ...Object.fromEntries(stations.map(({ id }) => [`practice/${id}`, StationBrief])),
   'practice/room': Room,
+  'practice/diagnosis': StationDiagnosis,
   'practice/feedback': StationFeedback,
   play: Games,
   'play/doctordle': ExternalGame,
@@ -82,7 +85,7 @@ export function App() {
   })
 
   useVoiceModel(settings.voice, online)
-  useListening(settings.voice && online && voiceReady && !asleep && !booting && listensOn(route))
+  useListening(settings.voice && online && voiceReady && !asleep && !booting && listensOn(route), conversesOn(route))
 
   useRemote((action) => {
     switch (action) {
