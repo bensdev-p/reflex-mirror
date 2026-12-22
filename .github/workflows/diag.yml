@@ -1,0 +1,26 @@
+name: Voice on Windows
+on: { push: { branches: [voice-windows-check] } }
+permissions: { contents: read }
+jobs:
+  voice:
+    runs-on: windows-latest
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: npm ci && npm run test:backend
+      - name: Recognizer alone
+        continue-on-error: true
+        run: services/backend/.venv/Scripts/python.exe diag/direct.py
+      - name: Whole app
+        run: |
+          npm install --no-save playwright-core >/dev/null 2>&1
+          npm run dev > dev.log 2>&1 &
+          for _ in $(seq 60); do curl -sf http://127.0.0.1:5173/api/voice && break; sleep 2; done
+          S=$(curl -s http://127.0.0.1:5173/api/settings | sed 's/"voice":false/"voice":true/')
+          curl -s -X PUT -H 'Content-Type: application/json' -d "$S" http://127.0.0.1:5173/api/settings; echo
+          for c in chrome msedge; do echo "== $c"; BROWSER_CHANNEL=$c node diag/e2e.mjs || true; done
+          echo "== dev.log"; cat dev.log
